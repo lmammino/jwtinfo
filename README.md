@@ -36,7 +36,7 @@ but does not verify the signature or claims of a nested JWS.
 
 ## Usage
 
-Pass a compact token as an argument, or use `-` to read it from stdin.
+Pass a compact token as an argument, pipe it from another tool or use `-` to read it from stdin.
 Surrounding whitespace is accepted.
 
 ```bash

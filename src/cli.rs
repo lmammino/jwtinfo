@@ -60,7 +60,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             Arg::new("token")
                 .index(1)
                 .allow_hyphen_values(true)
-                .required(true)
+                .required(false)
                 .help("the JWT/JWE as a string (use \"-\" to read from stdin)"),
             Arg::new("key")
                 .short('K')
@@ -74,11 +74,13 @@ fn run() -> Result<(), Box<dyn Error>> {
         pretty: matches.get_flag("pretty"),
         header: matches.get_flag("header"),
     };
-    let mut token = matches.remove_one::<String>("token").unwrap();
-    let mut buffer = String::new();
+    let mut token = matches
+        .remove_one::<String>("token")
+        .unwrap_or("-".to_string());
 
     // if the token is "-" read it from stdin
     if token == "-" {
+        let mut buffer = String::new();
         io::stdin().read_to_string(&mut buffer)?;
         token = (buffer.trim()).to_string();
     }

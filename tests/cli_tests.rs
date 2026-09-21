@@ -119,6 +119,27 @@ fn test_stdin_input() {
 }
 
 #[test]
+fn test_piped_stdin_input() {
+    let mut cmd = cargo_bin_cmd!("jwtinfo");
+    cmd.write_stdin(TEST_JWT)
+        .assert()
+        .success()
+        .stdout(predicate::str::contains(r#"{"foo":"bar"}"#));
+}
+
+#[test]
+fn test_no_stdin_but_dash() {
+    let mut cmd = cargo_bin_cmd!("jwtinfo");
+    cmd.arg("-").assert().failure();
+}
+
+#[test]
+fn test_no_stdin() {
+    let mut cmd = cargo_bin_cmd!("jwtinfo");
+    cmd.assert().failure();
+}
+
+#[test]
 fn test_invalid_jwt_returns_error() {
     let mut cmd = cargo_bin_cmd!("jwtinfo");
     cmd.arg("invalid.jwt.token")
