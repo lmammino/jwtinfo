@@ -42,6 +42,26 @@ fn rsa_keys_load_as_rsa() {
 }
 
 #[test]
+fn rsa_jwk_with_primes_loads() {
+    use rsa::traits::PrivateKeyParts;
+
+    let key = load_key(RSA_PEM).unwrap().into_rsa("RSA-OAEP-256").unwrap();
+    let primes = key.primes();
+    let encode = |n: &BoxedUint| {
+        let mut compact = biscuit::Compact::default();
+        compact.push(&n.to_be_bytes().to_vec()).unwrap();
+        compact.encode()
+    };
+
+    let mut jwk: serde_json::Value = serde_json::from_slice(RSA_JWK).unwrap();
+    jwk["p"] = serde_json::json!(encode(&primes[0]));
+    jwk["q"] = serde_json::json!(encode(&primes[1]));
+    let bytes = serde_json::to_vec(&jwk).unwrap();
+
+    load_key(&bytes).unwrap().into_rsa("RSA-OAEP-256").unwrap();
+}
+
+#[test]
 fn ec_keys_are_rejected_clearly() {
     // No supported JWE algorithm can use EC keys: they must be rejected with
     // an explanatory error instead of loading as something unusable.

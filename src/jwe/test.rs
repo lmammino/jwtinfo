@@ -262,6 +262,27 @@ fn assert_handle_jwe_decrypts_payload() {
 }
 
 #[test]
+fn rsa_oaep_sha1_decrypts() {
+    let key = crate::jwe::jwe_handler::key_loader::load_key(EXAMPLE_JWE_KEY)
+        .unwrap()
+        .into_rsa("RSA-OAEP")
+        .unwrap();
+    let cek = [7u8; 32];
+    let wrapped = key
+        .to_public_key()
+        .oaep_encrypt::<sha1::Sha1>(&cek)
+        .unwrap();
+
+    let token = aes256_token(
+        serde_json::json!({"alg": "RSA-OAEP", "enc": "A256GCM"}),
+        &cek,
+        wrapped,
+    );
+    let decrypted = handle_jwe(&token, Some(EXAMPLE_JWE_KEY.to_vec())).unwrap();
+    assert_eq!(decrypted.payload_string, "authenticated test payload");
+}
+
+#[test]
 fn assert_handle_jwe_without_key_fails() {
     let token = EXAMPLE_JWE.trim();
     let err = handle_jwe(token, None).unwrap_err();
