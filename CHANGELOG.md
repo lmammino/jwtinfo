@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   library target, only the `jwtinfo` binary. Code that depends on the
   library can stay on 0.8. The CLI is unchanged.
 
+### Security
+
+- Upgraded `rsa` to 0.10, fixing the Marvin timing side channel in RSA
+  decryption ([RUSTSEC-2023-0071](https://rustsec.org/advisories/RUSTSEC-2023-0071)),
+  used here for `RSA-OAEP` and `RSA-OAEP-256` JWEs. `sha1` and `sha2` move
+  to 0.11 with it.
+
 ## [0.8.0] - 2026-12-11
 
 Version 0.8.0 lets you pipe a token in without `-`. It changes how

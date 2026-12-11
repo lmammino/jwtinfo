@@ -5,7 +5,7 @@ use biscuit::jwa::{ContentEncryptionAlgorithm, KeyManagementAlgorithm};
 use biscuit::jwe::Compact as JweCompact;
 use biscuit::jwk::JWK;
 use biscuit::{Compact, Empty};
-use rsa::{Oaep, RsaPrivateKey};
+use rsa::{Oaep, PrivateKey};
 use sha1::Sha1;
 use sha2::Sha256;
 
@@ -84,18 +84,18 @@ pub fn decrypt_aes_kw(
 /// Note: `biscuit` does not implement RSA key management (its `unwrap_key`
 /// only supports `dir` and GCMKW), so this path uses the `rsa` crate directly.
 pub fn decrypt_rsa_oaep(
-    key: &RsaPrivateKey,
+    key: &PrivateKey,
     key_encrypted: &[u8],
     alg: &str,
 ) -> Result<Vec<u8>, JweCryptoError> {
-    let padding = match alg {
-        "RSA-OAEP" => Oaep::new::<Sha1>(),
-        "RSA-OAEP-256" => Oaep::new::<Sha256>(),
+    // Each hash makes a distinct padding type, so decrypt per branch.
+    let cek = match alg {
+        "RSA-OAEP" => key.decrypt(Oaep::<Sha1>::new(), key_encrypted),
+        "RSA-OAEP-256" => key.decrypt(Oaep::<Sha256>::new(), key_encrypted),
         other => return Err(JweCryptoError::UnsupportedAlgorithm(other.to_string())),
     };
 
-    key.decrypt(padding, key_encrypted)
-        .map_err(|e| JweCryptoError::DecryptionFailed(e.to_string()))
+    cek.map_err(|e| JweCryptoError::DecryptionFailed(e.to_string()))
 }
 
 /// Decrypts the payload with AES-GCM (`A128GCM`/`A256GCM`), using the

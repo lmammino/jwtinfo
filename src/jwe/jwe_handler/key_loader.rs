@@ -2,7 +2,7 @@ use biscuit::jwk::{AlgorithmParameters, JWK};
 use biscuit::Empty;
 use rsa::pkcs1::DecodeRsaPrivateKey;
 use rsa::pkcs8::DecodePrivateKey;
-use rsa::{BigUint, RsaPrivateKey};
+use rsa::{BoxedUint, PrivateKey};
 
 use crate::jw_error::JweCryptoError;
 
@@ -12,7 +12,7 @@ pub enum LoadedKey {
     /// Symmetric key bytes: a raw key file, or the `k` field of an `oct` JWK.
     Symmetric(Vec<u8>),
     /// An RSA private key loaded from a PEM/DER file or a JWK.
-    Rsa(Box<RsaPrivateKey>),
+    Rsa(Box<PrivateKey>),
 }
 
 impl LoadedKey {
@@ -26,7 +26,7 @@ impl LoadedKey {
 
     /// Unwraps the RSA private key, or errors if the key file holds another
     /// kind of key.
-    pub fn into_rsa(self, alg: &str) -> Result<RsaPrivateKey, JweCryptoError> {
+    pub fn into_rsa(self, alg: &str) -> Result<PrivateKey, JweCryptoError> {
         match self {
             LoadedKey::Rsa(k) => Ok(*k),
             other => Err(JweCryptoError::InvalidKey(format!(
@@ -81,8 +81,8 @@ pub fn load_key(bytes: &[u8]) -> Result<LoadedKey, JweCryptoError> {
 }
 
 fn load_pem(pem: &str) -> Result<LoadedKey, JweCryptoError> {
-    RsaPrivateKey::from_pkcs1_pem(pem)
-        .or_else(|_| RsaPrivateKey::from_pkcs8_pem(pem))
+    PrivateKey::from_pkcs1_pem(pem)
+        .or_else(|_| PrivateKey::from_pkcs8_pem(pem))
         .map(|key| LoadedKey::Rsa(Box::new(key)))
         .map_err(|_| {
             JweCryptoError::InvalidKey(
@@ -92,8 +92,8 @@ fn load_pem(pem: &str) -> Result<LoadedKey, JweCryptoError> {
 }
 
 fn load_der(bytes: &[u8]) -> Result<LoadedKey, JweCryptoError> {
-    RsaPrivateKey::from_pkcs1_der(bytes)
-        .or_else(|_| RsaPrivateKey::from_pkcs8_der(bytes))
+    PrivateKey::from_pkcs1_der(bytes)
+        .or_else(|_| PrivateKey::from_pkcs8_der(bytes))
         .map(|key| LoadedKey::Rsa(Box::new(key)))
         .map_err(|_| {
             JweCryptoError::InvalidKey(
@@ -109,25 +109,25 @@ fn load_jwk(text: &str) -> Result<LoadedKey, JweCryptoError> {
     match jwk.algorithm {
         AlgorithmParameters::OctetKey(p) => Ok(LoadedKey::Symmetric(p.value)),
         AlgorithmParameters::RSA(p) => {
-            // biscuit (num-bigint) and rsa (num-bigint-dig) use distinct
-            // BigUint types: convert through the big-endian byte representation.
-            let n = BigUint::from_bytes_be(&p.n.to_bytes_be());
-            let e = BigUint::from_bytes_be(&p.e.to_bytes_be());
+            // biscuit (num-bigint) and rsa (crypto-bigint) use distinct
+            // integer types: convert through the big-endian byte representation.
+            let n = BoxedUint::from_be_slice_vartime(&p.n.to_bytes_be());
+            let e = BoxedUint::from_be_slice_vartime(&p.e.to_bytes_be());
             let d = p
                 .d
-                .map(|d| BigUint::from_bytes_be(&d.to_bytes_be()))
+                .map(|d| BoxedUint::from_be_slice_vartime(&d.to_bytes_be()))
                 .ok_or_else(|| {
                     JweCryptoError::InvalidKey("RSA JWK is missing the private exponent 'd'".into())
                 })?;
             let primes = match (p.p, p.q) {
                 (Some(prime_p), Some(prime_q)) => vec![
-                    BigUint::from_bytes_be(&prime_p.to_bytes_be()),
-                    BigUint::from_bytes_be(&prime_q.to_bytes_be()),
+                    BoxedUint::from_be_slice_vartime(&prime_p.to_bytes_be()),
+                    BoxedUint::from_be_slice_vartime(&prime_q.to_bytes_be()),
                 ],
                 _ => Vec::new(),
             };
             // Without primes, `rsa` recovers them from `d` (NIST SP 800-56B C.2).
-            RsaPrivateKey::from_components(n, e, d, primes)
+            PrivateKey::from_components(n, e, d, primes)
                 .map(|key| LoadedKey::Rsa(Box::new(key)))
                 .map_err(|err| JweCryptoError::InvalidKey(format!("invalid RSA JWK: {err}")))
         }
