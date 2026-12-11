@@ -42,14 +42,6 @@ winnow = "1.0.4"
 assert_cmd = "2.0"
 predicates = "3.0"
 
-[lib]
-name = "jwtinfo"
-path = "src/main.rs"
-
-[[bin]]
-name = "jwtinfo"
-path = "src/cli.rs"
-
 # The profile that 'dist' will build with
 [profile.dist]
 inherits = "release"

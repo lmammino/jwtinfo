@@ -3,7 +3,6 @@
 [![build badge](https://github.com/lmammino/jwtinfo/workflows/Rust/badge.svg)](https://github.com/lmammino/jwtinfo/actions?query=workflow%3ARust)
 [![codecov](https://codecov.io/gh/lmammino/jwtinfo/graph/badge.svg)](https://codecov.io/gh/lmammino/jwtinfo)
 [![crates.io badge](https://img.shields.io/crates/v/jwtinfo.svg)](https://crates.io/crates/jwtinfo)
-[![API documentation](https://docs.rs/jwtinfo/badge.svg)](https://docs.rs/jwtinfo)
 [![License: MIT](https://img.shields.io/crates/l/jwtinfo.svg)](#license)
 
 A command line tool to inspect [JWTs](https://www.rfc-editor.org/rfc/rfc7519):
@@ -15,11 +14,9 @@ runs jwtinfo in a Linux terminal inside the page, so nothing leaves your
 machine.
 
 > [!IMPORTANT]
-> **The Rust library API is deprecated starting with 0.7.0.** jwtinfo is
-> maintained as a CLI tool. Its library parsing/decryption API remains
-> functional but is in maintenance mode, will not gain new features, and may
-> be removed in a future release. See [Rust library deprecation](#rust-library-deprecation)
-> for migration guidance. The CLI is not deprecated.
+> **jwtinfo is a command line tool only.** The Rust library API, deprecated
+> since 0.7.0, is removed on `main` and will be gone from 0.9.0. See
+> [Rust library removal](#rust-library-removal).
 
 This README follows development on `main`. Package managers and the
 installers below provide the latest published release, which may not yet
@@ -274,28 +271,18 @@ alternative called
 [`jwtinfo.sh`](https://gist.github.com/lmammino/920ee0699af627a3492f86c607c859f6)
 is available.
 
-## Rust library deprecation
+## Rust library removal
 
-Starting with 0.7.0, the parsing/decryption functions `jws::parse`,
-`jw_parser::parse_token`, `jw_parser::parse_jwe`, `jwe::handle_jwe`, and
-`jwe::decrypt_jwe` are deprecated. The library remains functional in
-maintenance mode, but new integrations should use a dedicated JWT library.
-Consider [biscuit](https://crates.io/crates/biscuit), which jwtinfo uses
-internally, or consult the [JWT library directory](https://jwt.io/libraries);
-check the library's algorithm and validation support for your application.
+Version 0.9.0 removes the Rust library API (`jws::parse`,
+`jw_parser::parse_token`, `jwe::decrypt_jwe` and the rest), deprecated
+since 0.7.0. The crate now contains only the CLI, so `cargo install
+jwtinfo` keeps working.
 
-Version 0.7.0 also breaks the previous library API. Existing consumers
-should consult the [migration details in the changelog](CHANGELOG.md#breaking-library-api)
-and [API documentation](https://docs.rs/jwtinfo). In particular:
-
-- `jwt::Token` becomes `jws::JwsToken`; the `jwt` module becomes `jws`.
-- `jws::parse` and `JwsToken::from_str` accept JWS inputs only. The
-  deprecated `jw_parser::parse_token` returns a `JWToken` enum for either
-  JWS or JWE.
-- JWE fields use read-only accessors, and decryption/output signatures and
-  error types have changed.
-
-Installing and using the CLI through Cargo remains supported.
+Code that depends on the library can stay on 0.8 (`jwtinfo = "0.8"`), whose
+API is documented on [docs.rs](https://docs.rs/jwtinfo/0.8.0). For new code,
+use a dedicated JWT library, such as [biscuit](https://crates.io/crates/biscuit),
+which jwtinfo uses internally, or one from the
+[JWT library directory](https://jwt.io/libraries).
 
 ## Development
 

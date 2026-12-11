@@ -4,25 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-jwtinfo is a Rust command-line tool for inspecting JWTs and decrypting supported JWEs. The library parsing API is deprecated since 0.7.0. JWS signatures and claims are not verified.
+jwtinfo is a Rust command-line tool for inspecting JWTs and decrypting supported JWEs. It is a binary-only crate: the library API was removed after 0.8. JWS signatures and claims are not verified.
 
 ## Architecture
 
-- **Binary entry point**: `src/cli.rs` - CLI application using clap for argument parsing
-- **Library entry point**: `src/main.rs` - Exposes the public API
+- **Entry point**: `src/main.rs` - CLI application using clap for argument parsing; declares the private modules below
 - **Token parsing**: `src/jw_parser.rs` - winnow checks the compact alphabet and classifies JWS (3 segments) vs JWE (5 segments); biscuit decodes the parts. Decryption enforces algorithm-specific invariants.
-- **JWS types/logic**: `src/jws.rs` - `JwsToken`, `parse()`, `FromStr`
+- **JWS types/logic**: `src/jws.rs` - `JwsToken`, `parse()`
 - **JWE decryption**: `src/jwe.rs` + `src/jwe/jwe_handler/` - decryption and `DecryptedJwe`
   - `key_loader.rs` - loads keys from PEM/DER/JWK/raw bytes into a `LoadedKey` (symmetric bytes or RSA private key)
   - `decryptor.rs` - algorithm dispatch: RSA-OAEP via `rsa` crate, AES-KW via `aes-kw`, `dir`/GCMKW via `biscuit`
 - **Output formatting**: `src/jw_output.rs` - flag-driven rendering of explicit `TokenOutput` variants
 - **Errors**: `src/jw_error.rs` - `ParseError`, `JwtParseError`, `JweError`
 - **Unit tests**: `src/jws/test.rs`, `src/jwe/test.rs`, `src/jw_parser/test.rs`
-
-The project follows a dual structure:
-
-- Library crate: Provides `jws::parse()` function and `JwsToken` struct (the parsing API is deprecated since 0.7.0 and in maintenance mode; see CHANGELOG.md — jwtinfo is repositioning as a CLI tool)
-- Binary crate: CLI wrapper that uses the library for command-line interaction
 
 ## Common Development Commands
 
@@ -91,7 +85,6 @@ The `JwsToken` struct in `src/jws.rs` contains:
 - `Shape` enum - grammar output identifying JWS or JWE; the caller retains the input and biscuit decodes its parts
 - `classify(&str)` - fallback error mapping (`InvalidSegment` vs `WrongPartCount`) when both shapes fail
 - `JWToken` enum: `Jws(JwsToken)` | `Jwe(JweToken)`
-- `parse_jwe(&str) -> Result<JweToken, JwtParseError>` - convenience wrapper
 
 ### Output formatting (`src/jw_output.rs`)
 

@@ -4,8 +4,6 @@ use biscuit::jwk::JWK;
 use biscuit::Empty;
 
 use crate::jw_error::{JweCryptoError, JweError, JwtParseError, ParseError};
-#[allow(deprecated)]
-use crate::jw_parser::parse_jwe;
 use crate::jwe::jwe_handler::{decryptor, key_loader, JweHeader, JweToken};
 
 /// The result of decrypting a JWE payload.
@@ -15,22 +13,6 @@ pub struct DecryptedJwe {
     pub payload_string: String,
     /// `true` when the JWE `cty` header is `"jwt"`, i.e. the payload is a nested JWT.
     pub is_jwt_body: bool,
-}
-
-/// Parses and decrypts a JWE token using the provided key.
-///
-/// Convenience entry point for callers holding the compact token as a
-/// string; use [`decrypt_jwe`] instead if the token has already been parsed
-/// (e.g. via [`crate::jw_parser::parse_jwe`]) to avoid parsing it twice.
-#[deprecated(
-    since = "0.7.0",
-    note = "jwtinfo is being repositioned as a CLI tool and its parsing API is in maintenance mode; \
-            for library JWT parsing, use biscuit or some other JWT library (check https://jwt.io for suggestions)"
-)]
-#[allow(deprecated)]
-pub fn handle_jwe(token: &str, key: Option<Vec<u8>>) -> Result<DecryptedJwe, JweError> {
-    let jwe_token = parse_jwe(token)?;
-    decrypt_jwe(&jwe_token, key)
 }
 
 /// Decrypts an already-parsed JWE token using the provided key.
@@ -44,11 +26,6 @@ pub fn handle_jwe(token: &str, key: Option<Vec<u8>>) -> Result<DecryptedJwe, Jwe
 /// formats) and its material is matched against the token's `alg`:
 /// RSA private keys for `RSA-OAEP`/`RSA-OAEP-256`, symmetric keys for
 /// `dir`, AES-KW and GCMKW.
-#[deprecated(
-    since = "0.7.0",
-    note = "jwtinfo is being repositioned as a CLI tool and its parsing API is in maintenance mode; \
-            for library JWT parsing, use biscuit or some other JWT library (check https://jwt.io for suggestions)"
-)]
 pub fn decrypt_jwe(jwe_token: &JweToken, key: Option<Vec<u8>>) -> Result<DecryptedJwe, JweError> {
     let jwe_header: JweHeader = serde_json::from_str(jwe_token.header())
         .map_err(|e| JwtParseError::InvalidHeader(ParseError::InvalidJson(e)))?;
@@ -161,5 +138,4 @@ pub fn decrypt_jwe(jwe_token: &JweToken, key: Option<Vec<u8>>) -> Result<Decrypt
 }
 
 #[cfg(test)]
-#[allow(deprecated)] // the tests exercise the deprecated library API deliberately
 mod test;

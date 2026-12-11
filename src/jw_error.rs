@@ -52,14 +52,10 @@ pub enum JweCryptoError {
     InvalidTagLength(usize),
     #[error("The dir algorithm requires an empty encrypted-key segment")]
     NonEmptyDirectKey,
-    #[error("Unsupported key length: {0}")]
-    UnsupportedKeyLength(usize),
     #[error("Decryption failed: {0}")]
     DecryptionFailed(String),
     #[error("Invalid key: {0}")]
     InvalidKey(String),
-    #[error("Invalid RSA key: {0}")]
-    InvalidRsaKey(String),
     #[error("Unsupported algorithm: {0}")]
     UnsupportedAlgorithm(String),
 }
@@ -77,8 +73,6 @@ pub enum JwtParseError {
     WrongPartCount { found: usize },
     #[error("Invalid base64url segment")]
     InvalidSegment,
-    #[error("Expected a JWE token (5 parts), but the input is a JWS (3 parts)")]
-    NotAJwe,
     #[error("Expected a JWS token (3 parts), but the input is a JWE (5 parts)")]
     NotAJws,
 }

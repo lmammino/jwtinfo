@@ -126,11 +126,6 @@ fn decode_jwe(raw: &str) -> Result<JWToken, JwtParseError> {
 /// The grammar checks the compact token's alphabet and 3/5-segment shape;
 /// biscuit decodes the segments. Algorithm-specific JWE validation happens
 /// during decryption. This parser does not verify JWS signatures or claims.
-#[deprecated(
-    since = "0.7.0",
-    note = "jwtinfo is being repositioned as a CLI tool and its parsing API is in maintenance mode; \
-            for library JWT parsing, use biscuit or some other JWT library (check https://jwt.io for suggestions)"
-)]
 pub fn parse_token(token_str: &str) -> Result<JWToken, JwtParseError> {
     let raw = token_str.trim();
     let mut input = raw;
@@ -142,20 +137,6 @@ pub fn parse_token(token_str: &str) -> Result<JWToken, JwtParseError> {
     match shape {
         Shape::Jws => decode_jws(raw),
         Shape::Jwe => decode_jwe(raw),
-    }
-}
-
-/// Parses a JWE token, returning an error if the input is a JWS instead.
-#[deprecated(
-    since = "0.7.0",
-    note = "jwtinfo is being repositioned as a CLI tool and its parsing API is in maintenance mode; \
-            for library JWT parsing, use biscuit or some other JWT library (check https://jwt.io for suggestions)"
-)]
-#[allow(deprecated)]
-pub fn parse_jwe(token_str: &str) -> Result<JweToken, JwtParseError> {
-    match parse_token(token_str)? {
-        JWToken::Jwe(j) => Ok(j),
-        JWToken::Jws(_) => Err(JwtParseError::NotAJwe),
     }
 }
 
@@ -178,5 +159,4 @@ impl JWToken {
 }
 
 #[cfg(test)]
-#[allow(deprecated)] // the tests exercise the deprecated library API deliberately
 mod test;
