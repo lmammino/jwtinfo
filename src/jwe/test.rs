@@ -1,8 +1,20 @@
-use crate::jw_error::JwtParseError;
-use crate::jw_parser::parse_jwe;
-use crate::jwe::decrypt_jwe;
-use crate::jwe::handle_jwe;
+use crate::jw_error::{JweError, JwtParseError};
+use crate::jw_parser::{parse_token, JWToken};
 use crate::jwe::jwe_handler::{JweHeader, JweToken};
+use crate::jwe::{decrypt_jwe, DecryptedJwe};
+
+/// Parses a token the tests know to be a JWE.
+fn parse_jwe(token: &str) -> Result<JweToken, JwtParseError> {
+    match parse_token(token)? {
+        JWToken::Jwe(jwe) => Ok(jwe),
+        JWToken::Jws(_) => panic!("expected a JWE token"),
+    }
+}
+
+/// Parses and decrypts a JWE, as the CLI does with --key.
+fn handle_jwe(token: &str, key: Option<Vec<u8>>) -> Result<DecryptedJwe, JweError> {
+    decrypt_jwe(&parse_jwe(token)?, key)
+}
 
 const EXAMPLE_JWE: &str = include_str!("tests/fixtures/simple_token.txt");
 const EXAMPLE_JWE_KEY: &[u8] = include_bytes!("tests/fixtures/priv_simple_token.pem");
@@ -247,6 +259,27 @@ fn assert_handle_jwe_decrypts_payload() {
     let decrypted = handle_jwe(token, Some(EXAMPLE_JWE_KEY.to_vec())).unwrap();
     assert_eq!(decrypted.payload_string, "This is a super secret message!");
     assert!(!decrypted.is_jwt_body);
+}
+
+#[test]
+fn rsa_oaep_sha1_decrypts() {
+    let key = crate::jwe::jwe_handler::key_loader::load_key(EXAMPLE_JWE_KEY)
+        .unwrap()
+        .into_rsa("RSA-OAEP")
+        .unwrap();
+    let cek = [7u8; 32];
+    let wrapped = key
+        .to_public_key()
+        .oaep_encrypt::<sha1::Sha1>(&cek)
+        .unwrap();
+
+    let token = aes256_token(
+        serde_json::json!({"alg": "RSA-OAEP", "enc": "A256GCM"}),
+        &cek,
+        wrapped,
+    );
+    let decrypted = handle_jwe(&token, Some(EXAMPLE_JWE_KEY.to_vec())).unwrap();
+    assert_eq!(decrypted.payload_string, "authenticated test payload");
 }
 
 #[test]

@@ -29,10 +29,10 @@ eula = false
 clap = "4.4.7"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-rsa = "0.9.9"
+rsa = "0.10"
 aes-gcm = "0.11"
-sha1 = "0.10"
-sha2 = "0.10"
+sha1 = "0.11"
+sha2 = "0.11"
 aes-kw = { version = "0.3.1", default-features = false }
 biscuit = "0.8"
 thiserror = "2.0"
@@ -41,14 +41,6 @@ winnow = "1.0.4"
 [dev-dependencies]
 assert_cmd = "2.0"
 predicates = "3.0"
-
-[lib]
-name = "jwtinfo"
-path = "src/main.rs"
-
-[[bin]]
-name = "jwtinfo"
-path = "src/cli.rs"
 
 # The profile that 'dist' will build with
 [profile.dist]

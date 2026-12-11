@@ -109,6 +109,7 @@ impl JweToken {
 
     /// The full compact serialization the token was parsed from, re-derived
     /// from the raw segments.
+    #[cfg(test)]
     pub fn raw(&self) -> String {
         self.compact.encode()
     }
