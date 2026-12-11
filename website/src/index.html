@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>jwtinfo: inspect JWTs and decrypt JWEs from the command line</title>
+    <meta name="description" content="jwtinfo is a command line tool that prints the header and claims of a JSON Web Token, and decrypts JWEs with your key. Try it in a Linux terminal that runs in your browser.">
+    <meta property="og:title" content="jwtinfo">
+    <meta property="og:description" content="Inspect JWTs and decrypt JWEs from the command line.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://lmammino.github.io/jwtinfo/">
+    <meta property="og:image" content="https://lmammino.github.io/jwtinfo/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="jwtinfo: see what’s inside a JWT. A token colored by header, payload and signature.">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://lmammino.github.io/jwtinfo/">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/archivo-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="fonts/fonts.css">
+    <link rel="stylesheet" href="styles.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "unkernel": "./vendor/unkernel/web.mjs",
+                "@xterm/xterm": "./vendor/xterm/xterm.mjs",
+                "@xterm/addon-fit": "./vendor/xterm/addon-fit.mjs"
+            }
+        }
+    </script>
+    <script type="module" src="site.js"></script>
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top">
+        <div class="wrap top-inner">
+            <a class="brand" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>jwtinfo</a>
+            <nav aria-label="Main">
+                <a href="#try">Try it</a>
+                <a href="#install">Install</a>
+                <a href="#usage">Usage</a>
+                <a class="nav-github" href="https://github.com/lmammino/jwtinfo">GitHub</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="hero wrap">
+            <div class="intro">
+                <div>
+                    <h1>See what’s inside a JWT.</h1>
+                    <p class="h1-sub">Without pasting it into a website.</p>
+                </div>
+                <div>
+                    <p class="lede">
+                        jwtinfo is a small, open source command line tool that prints a
+                        token’s header and claims as JSON. Give it a key and it decrypts
+                        JWEs too. It runs on your machine, so your tokens stay there.
+                    </p>
+                    <div class="quick">
+                        <p class="cmd-label" id="hero-install-label">Homebrew for macOS and Linux</p>
+                        <div class="cmd" id="hero-install">
+                            <code>brew install lmammino/tap/jwtinfo</code>
+                            <button class="copy" type="button" data-copy="brew install lmammino/tap/jwtinfo">Copy</button>
+                        </div>
+                        <p class="quick-links">
+                            <a href="#try">Try it in your browser</a>
+                            <a href="#install">Other ways to install</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <figure class="anatomy" aria-labelledby="anatomy-title">
+                <h2 class="visually-hidden" id="anatomy-title">Inside a JWT</h2>
+                <figcaption class="anatomy-head">
+                    <p class="anatomy-intro">
+                        A <a href="https://www.rfc-editor.org/rfc/rfc7519">JSON Web Token (JWT)</a> is a compact string of JSON claims, such as who a
+                        user is and what they may do. Apps send them with each request, as
+                        OAuth&nbsp;2.0 access tokens, OpenID Connect ID tokens and session
+                        cookies. A JWT comes in one of two forms: a <a href="https://www.rfc-editor.org/rfc/rfc7515">JWS</a> or a
+                        <a href="https://www.rfc-editor.org/rfc/rfc7516">JWE</a>.
+                    </p>
+
+                    <div class="anatomy-pick">
+                        <div class="tablist anatomy-tabs" role="tablist" aria-label="Token form">
+                            <button role="tab" type="button" id="tab-jws" aria-controls="view-jws" aria-labelledby="name-jws" aria-describedby="desc-jws" aria-selected="true">
+                                <span class="form-top"><span class="form-name" id="name-jws">JWS</span><span class="pips" aria-hidden="true"><i class="pip-header"></i><i class="pip-payload"></i><i class="pip-signature"></i></span></span>
+                                <span class="form-desc" id="desc-jws">Signed. Anyone can read the claims, and the signature shows they weren’t changed.</span>
+                            </button>
+                            <button role="tab" type="button" id="tab-jwe" aria-controls="view-jwe" aria-labelledby="name-jwe" aria-describedby="desc-jwe" aria-selected="false" tabindex="-1">
+                                <span class="form-top"><span class="form-name" id="name-jwe">JWE</span><span class="pips" aria-hidden="true"><i class="pip-header"></i><i class="pip-key"></i><i class="pip-iv"></i><i class="pip-ciphertext"></i><i class="pip-tag"></i></span></span>
+                                <span class="form-desc" id="desc-jwe">Encrypted. Only someone with the key can read the claims.</span>
+                            </button>
+                        </div>
+                        <p class="hover-hint">Point at a part of the token or a card below to see how they match.</p>
+                    </div>
+                </figcaption>
+
+                <div class="anatomy-view" role="tabpanel" id="view-jws" aria-labelledby="tab-jws">
+                    <p class="token" role="img" aria-label="An example JWT, made of a header, a payload and a signature separated by dots">
+                        <span class="seg seg-header">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</span><span class="dot">.</span><span class="seg seg-payload">eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ</span><span class="dot">.</span><span class="seg seg-signature">SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c</span>
+                    </p>
+                    <div class="parts">
+                        <div class="part part-header">
+                            <h3>Header</h3>
+                            <code class="run">jwtinfo --header $TOKEN</code>
+                            <code class="out">{"alg":"HS256","typ":"JWT"}</code>
+                        </div>
+                        <div class="part part-payload">
+                            <h3>Payload</h3>
+                            <code class="run">jwtinfo $TOKEN</code>
+                            <code class="out">{"sub":"1234567890","name":"John Doe","iat":1516239022}</code>
+                        </div>
+                        <div class="part part-signature">
+                            <h3>Signature</h3>
+                            <p>
+                                Not checked. jwtinfo inspects tokens: it doesn’t
+                                verify signatures, expiry, issuer or audience.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="anatomy-view" role="tabpanel" id="view-jwe" aria-labelledby="tab-jwe" hidden>
+                    <p class="token" role="img" aria-label="An example JWE, shortened, made of a header, an encrypted key, an initialization vector, a ciphertext and an authentication tag separated by dots">
+                        <span class="seg seg-header">eyJhbGciOiAiUlNBLU9BRVAtMjU2IiwgImVuYyI6ICJBMjU2R0NNIiwgInR5cCI6ICJKV0UiLCAiY3R5IjogIkpXVCJ9</span><span class="dot">.</span><span class="seg seg-key">IqaAQqygFM8AIUAArt8VLm…1rrDgLjQ</span><span class="dot">.</span><span class="seg seg-iv">BQ02Nmsv3KLn4Vo0</span><span class="dot">.</span><span class="seg seg-ciphertext">e6CsDADIEuZF-ev1pnvaLD…gk_ir3iw</span><span class="dot">.</span><span class="seg seg-tag">O2qGRTsXWw0vd-6WbipHUQ</span>
+                    </p>
+                    <div class="parts parts-jwe">
+                        <div class="part part-header">
+                            <h3>Header</h3>
+                            <code class="run"><span class="nowrap">jwtinfo</span> <span class="nowrap">--header</span> <span class="nowrap">--pretty</span> <span class="nowrap">-</span> <span class="nowrap">&lt; jwe.txt</span></code>
+                            <pre class="out">{
+  "alg": "RSA-OAEP-256",
+  "enc": "A256GCM",
+  "typ": "JWE",
+  "cty": "JWT"
+}</pre>
+                        </div>
+                        <div class="part part-key">
+                            <h3>Encrypted key</h3>
+                            <p>The content key, encrypted for the recipient with <span class="nowrap">RSA-OAEP-256</span>. Your private key unwraps it.</p>
+                        </div>
+                        <div class="part part-iv">
+                            <h3>IV</h3>
+                            <p>A random value that makes each encryption unique.</p>
+                        </div>
+                        <div class="part part-ciphertext">
+                            <h3>Ciphertext</h3>
+                            <code class="run"><span class="nowrap">jwtinfo</span> <span class="nowrap">--pretty</span> <span class="nowrap">--key</span> <span class="nowrap">key.pem</span> <span class="nowrap">-</span> <span class="nowrap">&lt; jwe.txt</span></code>
+                            <pre class="out">{
+  "active": true,
+  "iss": "mittente",
+  "msg": "Questo e' un messaggio super segreto!"
+}</pre>
+                        </div>
+                        <div class="part part-tag">
+                            <h3>Tag</h3>
+                            <p>Checked on decryption. If the token was changed, it fails.</p>
+                        </div>
+                    </div>
+                </div>
+            </figure>
+        </section>
+
+        <section class="local" aria-labelledby="local-title">
+            <div class="local-pattern" aria-hidden="true" data-pattern="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c."></div>
+            <div class="wrap local-inner">
+                <h2 id="local-title">Your tokens stay on your machine.</h2>
+                <div class="local-text">
+                    <p>
+                        A JWT often carries personal data: names, email addresses, user IDs,
+                        roles. Many are still valid credentials. Pasting one into a website
+                        hands all of that to a third party.
+                    </p>
+                    <p>
+                        jwtinfo decodes and decrypts tokens locally and sends nothing
+                        anywhere. It’s fully open source under the MIT license, so you can
+                        <a href="https://github.com/lmammino/jwtinfo">read the code</a>
+                        and check.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="try" class="try">
+            <div class="wrap">
+                <h2>Try it in your browser</h2>
+                <p class="section-lede">
+                    This terminal runs a real Linux system in your browser, with jwtinfo
+                    installed. Everything happens in this tab, so tokens you paste stay on
+                    your device.
+                </p>
+
+                <div class="demo">
+                    <div class="term" id="term">
+                        <div class="term-bar">
+                            <span class="term-title">jwtinfo demo</span>
+                            <span class="term-status" id="term-status" aria-hidden="true">Not started</span>
+                            <span class="visually-hidden" id="term-announce" role="status"></span>
+                        </div>
+                        <div class="term-body">
+                            <div class="term-screen" id="term-screen" hidden></div>
+                            <div class="term-idle" id="term-idle">
+<pre class="transcript" aria-label="Example session"><span class="ps">jwtinfo</span> ~ # jwtinfo --full --pretty $TOKEN
+{
+  "header": {
+    "alg": "HS256",
+    "typ": "JWT"
+  },
+  "claims": {
+    "sub": "1234567890",
+    "name": "John Doe",
+    "iat": 1516239022
+  }
+}
+<span class="ps">jwtinfo</span> ~ # jwtinfo --key key.pem - &lt; jwe.txt
+{"active":true,"iss":"mittente","msg":"Questo e' un messaggio super segreto!"}</pre>
+                                <div class="term-start">
+                                    <button class="primary" type="button" id="term-start">Start the terminal</button>
+                                    <p id="term-note">Boots Linux in this tab. The first start downloads about 6&nbsp;MB.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="examples">
+                        <h3>Run an example</h3>
+                        <p>Click a command to run it. <code>$TOKEN</code> holds the token shown above.</p>
+                        <ul>
+                            <li><button type="button" data-run="echo $TOKEN"><span>See the sample token</span><code><span class="nowrap">echo</span> <span class="nowrap">$TOKEN</span></code></button></li>
+                            <li><button type="button" data-run="jwtinfo $TOKEN"><span>Show the claims</span><code><span class="nowrap">jwtinfo</span> <span class="nowrap">$TOKEN</span></code></button></li>
+                            <li><button type="button" data-run="jwtinfo --full --pretty $TOKEN"><span>Header and claims, formatted</span><code><span class="nowrap">jwtinfo</span> <span class="nowrap">--full</span> <span class="nowrap">--pretty</span> <span class="nowrap">$TOKEN</span></code></button></li>
+                            <li><button type="button" data-run="echo $TOKEN | jwtinfo --header -"><span>Read the token from stdin</span><code><span class="nowrap">echo</span> <span class="nowrap">$TOKEN</span> <span class="nowrap">|</span> <span class="nowrap">jwtinfo</span> <span class="nowrap">--header</span> <span class="nowrap">-</span></code></button></li>
+                            <li><button type="button" data-run="jwtinfo --header --pretty - &lt; jwe.txt"><span>Inspect an encrypted token</span><code><span class="nowrap">jwtinfo</span> <span class="nowrap">--header</span> <span class="nowrap">--pretty</span> <span class="nowrap">-</span> <span class="nowrap">&lt;</span> <span class="nowrap">jwe.txt</span></code></button></li>
+                            <li><button type="button" data-run="jwtinfo --key key.pem --full --pretty - &lt; jwe.txt"><span>Decrypt it with a private key</span><code><span class="nowrap">jwtinfo</span> <span class="nowrap">--key</span> <span class="nowrap">key.pem</span> <span class="nowrap">--full</span> <span class="nowrap">--pretty</span> <span class="nowrap">-</span> <span class="nowrap">&lt;</span> <span class="nowrap">jwe.txt</span></code></button></li>
+                            <li><button type="button" data-run="jwtinfo --help"><span>See every option</span><code><span class="nowrap">jwtinfo</span> <span class="nowrap">--help</span></code></button></li>
+                        </ul>
+                        <p class="hint">Or paste a token of your own: <code class="nowrap">jwtinfo &lt;token&gt;</code></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="install" class="install wrap">
+            <h2>Install</h2>
+            <p class="section-lede">One binary, no runtime. Pick the method you already use.</p>
+
+            <div class="tabs">
+                <div class="tablist install-tabs" role="tablist" aria-label="Installation methods">
+                    <button role="tab" type="button" id="tab-brew" aria-controls="panel-brew" aria-selected="true" data-os="mac">Homebrew</button>
+                    <button role="tab" type="button" id="tab-npm" aria-controls="panel-npm" aria-selected="false" tabindex="-1">npm, pnpm, Bun</button>
+                    <button role="tab" type="button" id="tab-shell" aria-controls="panel-shell" aria-selected="false" tabindex="-1" data-os="linux">Shell script</button>
+                    <button role="tab" type="button" id="tab-powershell" aria-controls="panel-powershell" aria-selected="false" tabindex="-1" data-os="windows">PowerShell</button>
+                    <button role="tab" type="button" id="tab-cargo" aria-controls="panel-cargo" aria-selected="false" tabindex="-1">Cargo</button>
+                    <button role="tab" type="button" id="tab-nix" aria-controls="panel-nix" aria-selected="false" tabindex="-1">Nix</button>
+                    <button role="tab" type="button" id="tab-binaries" aria-controls="panel-binaries" aria-selected="false" tabindex="-1">Binaries</button>
+                </div>
+
+                <div class="panel" role="tabpanel" id="panel-brew" aria-labelledby="tab-brew" tabindex="0">
+                    <p>For macOS and Linux.</p>
+                    <div class="cmd"><code>brew install lmammino/tap/jwtinfo</code><button class="copy" type="button" data-copy="brew install lmammino/tap/jwtinfo">Copy</button></div>
+                </div>
+
+                <div class="panel panel-npm" role="tabpanel" id="panel-npm" aria-labelledby="tab-npm" tabindex="0" hidden>
+                    <p>Installs the native binary for your platform, with the package manager you use:</p>
+                    <div class="cmd"><code>npm install -g jwtinfo</code><button class="copy" type="button" data-copy="npm install -g jwtinfo">Copy</button></div>
+                    <div class="cmd"><code>pnpm add -g jwtinfo</code><button class="copy" type="button" data-copy="pnpm add -g jwtinfo">Copy</button></div>
+                    <div class="cmd"><code>bun add -g jwtinfo</code><button class="copy" type="button" data-copy="bun add -g jwtinfo">Copy</button></div>
+                    <details class="note">
+                        <summary>Do pnpm or Bun need extra flags?</summary>
+                        <p>
+                        No extra flags needed. The package downloads the binary in a
+                        postinstall script, which pnpm and Bun block by default. When that
+                        happens, jwtinfo downloads it the first time you run it instead,
+                        so the first run needs a network connection. With Bun you can
+                        allow the script with <code>bun pm trust jwtinfo</code>.
+                        </p>
+                    </details>
+                    <p>Or run it once without installing:</p>
+                    <div class="cmd"><code>npx jwtinfo &lt;token&gt;</code><button class="copy" type="button" data-copy="npx jwtinfo ">Copy</button></div>
+                    <div class="cmd"><code>pnpm dlx jwtinfo &lt;token&gt;</code><button class="copy" type="button" data-copy="pnpm dlx jwtinfo ">Copy</button></div>
+                    <div class="cmd"><code>bunx jwtinfo &lt;token&gt;</code><button class="copy" type="button" data-copy="bunx jwtinfo ">Copy</button></div>
+                </div>
+
+                <div class="panel" role="tabpanel" id="panel-shell" aria-labelledby="tab-shell" tabindex="0" hidden>
+                    <p>Downloads the latest release for macOS, Linux or WSL. <a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-installer.sh">Read the script</a> before you run it.</p>
+                    <div class="cmd"><code>curl --proto '=https' --tlsv1.2 -LsSf https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-installer.sh | sh</code><button class="copy" type="button" data-copy="curl --proto '=https' --tlsv1.2 -LsSf https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-installer.sh | sh">Copy</button></div>
+                </div>
+
+                <div class="panel" role="tabpanel" id="panel-powershell" aria-labelledby="tab-powershell" tabindex="0" hidden>
+                    <p>Downloads the latest release for Windows. <a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-installer.ps1">Read the script</a> before you run it.</p>
+                    <div class="cmd"><code>irm https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-installer.ps1 | iex</code><button class="copy" type="button" data-copy="irm https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-installer.ps1 | iex">Copy</button></div>
+                </div>
+
+                <div class="panel" role="tabpanel" id="panel-cargo" aria-labelledby="tab-cargo" tabindex="0" hidden>
+                    <p>Compile it from source with a stable Rust toolchain:</p>
+                    <div class="cmd"><code>cargo install jwtinfo --locked</code><button class="copy" type="button" data-copy="cargo install jwtinfo --locked">Copy</button></div>
+                    <p>
+                        Or download a precompiled binary, with no compiling. This needs
+                        <a href="https://github.com/cargo-bins/cargo-binstall">cargo-binstall</a>
+                        installed first.
+                    </p>
+                    <div class="cmd"><code>cargo binstall jwtinfo</code><button class="copy" type="button" data-copy="cargo binstall jwtinfo">Copy</button></div>
+                </div>
+
+                <div class="panel" role="tabpanel" id="panel-nix" aria-labelledby="tab-nix" tabindex="0" hidden>
+                    <p>Install it into your profile:</p>
+                    <div class="cmd"><code>nix profile install github:lmammino/jwtinfo</code><button class="copy" type="button" data-copy="nix profile install github:lmammino/jwtinfo">Copy</button></div>
+                    <p>Or try it in a temporary shell:</p>
+                    <div class="cmd"><code>nix shell github:lmammino/jwtinfo -c jwtinfo &lt;token&gt;</code><button class="copy" type="button" data-copy="nix shell github:lmammino/jwtinfo -c jwtinfo ">Copy</button></div>
+                </div>
+
+                <div class="panel panel-wide" role="tabpanel" id="panel-binaries" aria-labelledby="tab-binaries" tabindex="0" hidden>
+                    <p>
+                        Archives for the latest release (<span id="latest-version">latest</span>).
+                        Download one, unpack it and put <code>jwtinfo</code> on your <code>PATH</code>.
+                    </p>
+                    <table class="downloads">
+                        <thead>
+                            <tr><th scope="col">System</th><th scope="col">Architecture</th><th scope="col">Archive</th><th scope="col">Checksum</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>macOS</td><td>Apple silicon</td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-aarch64-apple-darwin.tar.xz"><code>jwtinfo-aarch64-apple-darwin.tar.xz</code></a></td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-aarch64-apple-darwin.tar.xz.sha256">SHA-256</a></td></tr>
+                            <tr><td>macOS</td><td>Intel</td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-x86_64-apple-darwin.tar.xz"><code>jwtinfo-x86_64-apple-darwin.tar.xz</code></a></td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-x86_64-apple-darwin.tar.xz.sha256">SHA-256</a></td></tr>
+                            <tr><td>Linux</td><td>x86-64</td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-x86_64-unknown-linux-gnu.tar.xz"><code>jwtinfo-x86_64-unknown-linux-gnu.tar.xz</code></a></td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-x86_64-unknown-linux-gnu.tar.xz.sha256">SHA-256</a></td></tr>
+                            <tr><td>Linux</td><td>x86-64, static (musl)</td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-x86_64-unknown-linux-musl.tar.xz"><code>jwtinfo-x86_64-unknown-linux-musl.tar.xz</code></a></td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-x86_64-unknown-linux-musl.tar.xz.sha256">SHA-256</a></td></tr>
+                            <tr><td>Linux</td><td>ARM64</td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-aarch64-unknown-linux-gnu.tar.xz"><code>jwtinfo-aarch64-unknown-linux-gnu.tar.xz</code></a></td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-aarch64-unknown-linux-gnu.tar.xz.sha256">SHA-256</a></td></tr>
+                            <tr><td>Linux</td><td>ARMv7</td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-armv7-unknown-linux-gnueabihf.tar.xz"><code>jwtinfo-armv7-unknown-linux-gnueabihf.tar.xz</code></a></td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-armv7-unknown-linux-gnueabihf.tar.xz.sha256">SHA-256</a></td></tr>
+                            <tr><td>Windows</td><td>x64</td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-x86_64-pc-windows-msvc.zip"><code>jwtinfo-x86_64-pc-windows-msvc.zip</code></a></td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-x86_64-pc-windows-msvc.zip.sha256">SHA-256</a></td></tr>
+                            <tr><td>Windows</td><td>ARM64</td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-aarch64-pc-windows-msvc.zip"><code>jwtinfo-aarch64-pc-windows-msvc.zip</code></a></td><td><a href="https://github.com/lmammino/jwtinfo/releases/latest/download/jwtinfo-aarch64-pc-windows-msvc.zip.sha256">SHA-256</a></td></tr>
+                        </tbody>
+                    </table>
+                    <p class="more">
+                        Older versions are on the <a href="https://github.com/lmammino/jwtinfo/releases">releases page</a>.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="usage" class="usage wrap">
+            <h2>Usage</h2>
+            <p class="section-lede">
+                Pass a token as an argument, or <code>-</code> to read it from stdin.
+                Output is JSON, so you can pipe it to <code>jq</code>.
+            </p>
+
+            <div class="usage-grid">
+                <div>
+                    <h3>Options</h3>
+                    <table>
+                        <tbody>
+                            <tr><th scope="row"><code>-H, --header</code></th><td>Show the header instead of the claims</td></tr>
+                            <tr><th scope="row"><code>-F, --full</code></th><td>Show the header and the claims together</td></tr>
+                            <tr><th scope="row"><code>-P, --pretty</code></th><td>Format the JSON output</td></tr>
+                            <tr><th scope="row"><code>-K, --key &lt;path&gt;</code></th><td>Decrypt a JWE with the key in this file</td></tr>
+                            <tr><th scope="row"><code>-V, --version</code></th><td>Print the installed version</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div>
+                    <h3>Decrypting JWEs</h3>
+                    <p>Content encryption <code>A128GCM</code> and <code>A256GCM</code>, with these key types:</p>
+                    <table>
+                        <thead>
+                            <tr><th scope="col">Algorithm</th><th scope="col">Key file</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>RSA-OAEP</code>, <code>RSA-OAEP-256</code></td><td>RSA private key as PEM, DER or JWK</td></tr>
+                            <tr><td><code>dir</code></td><td>Raw content key bytes or an <code>oct</code> JWK</td></tr>
+                            <tr><td><code>A128KW</code>, <code>A192KW</code>, <code>A256KW</code></td><td>Raw key bytes or an <code>oct</code> JWK</td></tr>
+                        </tbody>
+                    </table>
+                    <p class="more">
+                        The <a href="https://github.com/lmammino/jwtinfo#readme">README</a> covers
+                        display modes, nested tokens and known limitations.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <div class="wrap foot-inner">
+            <div class="foot-brand">
+                <a class="brand" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>jwtinfo</a>
+                <p>Inspect JWTs and decrypt JWEs, on your own machine.</p>
+            </div>
+
+            <nav class="foot-links" aria-label="Project">
+                <h2>Project</h2>
+                <ul>
+                    <li><a href="https://github.com/lmammino/jwtinfo">Source code</a></li>
+                    <li><a href="https://github.com/lmammino/jwtinfo/releases">Releases</a></li>
+                    <li><a href="https://github.com/lmammino/jwtinfo/blob/main/CHANGELOG.md">Changelog</a></li>
+                    <li><a href="https://github.com/lmammino/jwtinfo/issues">Report an issue</a></li>
+                </ul>
+            </nav>
+
+            <nav class="foot-links" aria-label="This page">
+                <h2>On this page</h2>
+                <ul>
+                    <li><a href="#try">Try it</a></li>
+                    <li><a href="#install">Install</a></li>
+                    <li><a href="#usage">Usage</a></li>
+                </ul>
+            </nav>
+
+            <div class="foot-legal">
+                <p>
+                    jwtinfo is open source under the
+                    <a href="https://github.com/lmammino/jwtinfo/blob/main/LICENSE">MIT license</a>,
+                    by <a href="https://loige.co">Luciano Mammino</a>, Stefano Abalsamo and
+                    <a href="https://github.com/lmammino/jwtinfo/graphs/contributors">contributors</a>.
+                </p>
+                <p>
+                    The terminal runs <a href="https://github.com/pithings/unkernel">unkernel</a>,
+                    a Linux kernel (GPL-2.0) with an MIT-licensed SDK. See its
+                    <a href="vendor/unkernel/THIRD-PARTY.md">license notices</a>.
+                </p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,1307 @@
+:root {
+    --paper: #f3f5f8;
+    --panel: #e8edf4;
+    --ink: #1a2233;
+    --ink-soft: #4a5468;
+    --rule: #cbd3df;
+
+    /* One color per token segment, used everywhere a segment is meant. */
+    --header: #8a5800;
+    --payload: #2b4c9b;
+    --signature: #7b2e62;
+    --iv: #0e6863;
+    --tag: #a03a1b;
+
+    /* The same segments, lightened for dark surfaces. */
+    --header-light: #e0a43a;
+    --payload-light: #8fa9e8;
+    --signature-light: #d68ab9;
+    --iv-light: #5cc2b8;
+    --tag-light: #ec8a66;
+    --link-on-dark: #afc3f0;
+
+    --term-bg: #141b28;
+    --term-bar: #1e2737;
+    --term-fg: #dce3ee;
+    --term-dim: #8792a6;
+
+    --sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Red Hat Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    --wrap: 70rem;
+    --gutter: clamp(1rem, 4vw, 2.5rem);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+}
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 1.0625rem/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    color: var(--ink);
+    background: #c9d6f2;
+}
+
+a {
+    color: var(--payload);
+    text-underline-offset: 0.18em;
+}
+
+a:hover {
+    text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+    outline: 2px solid var(--payload);
+    outline-offset: 2px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+code,
+pre {
+    font-family: var(--mono);
+    font-size: 0.92em;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+p {
+    text-wrap: pretty;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+h2 {
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+}
+
+h3 {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.wrap {
+    max-width: var(--wrap);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+}
+
+.skip {
+    position: absolute;
+    left: -999px;
+    top: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--ink);
+    color: var(--paper);
+    z-index: 10;
+}
+
+.skip:focus {
+    left: 0.5rem;
+}
+
+/* Header */
+
+.top {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--ink);
+    color: var(--paper);
+}
+
+/* The token's anatomy as a rule: segment widths follow the example token
+   (header 36, payload 75, signature 43 characters). */
+.top::before {
+    content: "";
+    display: block;
+    height: 5px;
+    background: linear-gradient(
+        to right,
+        var(--header-light) 0 23.4%,
+        var(--payload-light) 23.4% 72.1%,
+        var(--signature-light) 72.1%
+    );
+}
+
+.top-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 4.5rem;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font: 800 1.625rem var(--sans);
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.top .brand {
+    color: var(--paper);
+}
+
+.mark {
+    display: inline-flex;
+    gap: 3px;
+}
+
+.mark i {
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 2px;
+}
+
+.mark i:nth-child(1) {
+    background: var(--header-light);
+}
+
+.mark i:nth-child(2) {
+    background: var(--payload-light);
+}
+
+.mark i:nth-child(3) {
+    background: var(--signature-light);
+}
+
+.top nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 3vw, 2rem);
+    font-weight: 600;
+}
+
+.top nav a {
+    color: var(--paper);
+    text-decoration: none;
+}
+
+.top nav a:hover {
+    color: var(--link-on-dark);
+}
+
+.top :focus-visible {
+    outline-color: var(--link-on-dark);
+}
+
+.top nav .nav-github {
+    padding: 0.5rem 1rem;
+    color: var(--ink);
+    background: var(--paper);
+    border-radius: 6px;
+}
+
+.top nav .nav-github:hover {
+    color: var(--ink);
+    background: var(--link-on-dark);
+}
+
+/* Hero */
+
+.hero {
+    padding-block: clamp(3rem, 8vw, 6rem) clamp(3rem, 6vw, 4.5rem);
+}
+
+.intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem 4rem;
+    align-items: start;
+}
+
+.hero h1 {
+    max-width: 10ch;
+    font-size: clamp(2.75rem, 7vw, 4.75rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+.h1-sub {
+    margin: 1rem 0 0;
+    font-size: clamp(1.4rem, 3vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink-soft);
+    text-wrap: balance;
+}
+
+.lede {
+    max-width: 36rem;
+    margin: 0;
+    font-size: 1.3125rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+}
+
+.quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.cmd-label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    flex-basis: 100%;
+    margin: 0 0 -0.4rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+}
+
+.quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0;
+}
+
+.quick .cmd {
+    max-width: 100%;
+}
+
+/* Command lines with a copy button */
+
+.cmd {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 100%;
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+}
+
+.cmd code {
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: thin;
+}
+
+.cmd code.is-clipped {
+    -webkit-mask-image: linear-gradient(
+        to right,
+        #000 calc(100% - 2rem),
+        transparent
+    );
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+}
+
+.cmd code::before {
+    content: "$ ";
+    color: var(--ink-soft);
+    user-select: none;
+}
+
+.copy {
+    flex: none;
+    min-width: 4.75rem;
+    padding: 0.3rem 0.75rem;
+    font: 500 0.875rem var(--sans);
+    color: var(--ink);
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.copy:hover {
+    background: #dde4ee;
+}
+
+/* Token anatomy: the token is printed over a security-envelope tint, the
+   pattern that hides what is inside an envelope. */
+
+.anatomy {
+    margin: clamp(3rem, 7vw, 4.5rem) 0 0;
+}
+
+.anatomy-intro {
+    max-width: 40rem;
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.55;
+}
+
+.token {
+    margin: 0;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    font: 500 clamp(1.05rem, 2.35vw, 1.6rem) / 1.45 var(--mono);
+    word-break: break-all;
+    border-radius: 10px;
+    background-color: #eaeff6;
+    background-image:
+        repeating-linear-gradient(
+            45deg,
+            rgb(43 76 155 / 0.07) 0 1px,
+            transparent 1px 7px
+        ),
+        repeating-linear-gradient(
+            -45deg,
+            rgb(43 76 155 / 0.05) 0 1px,
+            transparent 1px 11px
+        );
+    border: 1px solid var(--rule);
+}
+
+.seg {
+    transition: background-color 0.15s;
+    border-radius: 3px;
+}
+
+.seg-header {
+    color: var(--header);
+}
+
+.seg-payload {
+    color: var(--payload);
+}
+
+.seg-signature,
+.seg-key {
+    color: var(--signature);
+}
+
+.seg-ciphertext {
+    color: var(--payload);
+}
+
+.seg-iv {
+    color: var(--iv);
+}
+
+.seg-tag {
+    color: var(--tag);
+}
+
+.dot {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.parts {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr 1.2fr;
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+}
+
+.part {
+    padding-top: 0.75rem;
+    border-top: 3px solid var(--tone);
+    min-width: 0;
+    transition: box-shadow 0.15s;
+}
+
+.part-header {
+    --tone: var(--header);
+}
+
+.part-payload {
+    --tone: var(--payload);
+}
+
+.part-signature,
+.part-key {
+    --tone: var(--signature);
+}
+
+.part-ciphertext {
+    --tone: var(--payload);
+}
+
+.part-iv {
+    --tone: var(--iv);
+}
+
+.part-tag {
+    --tone: var(--tag);
+}
+
+.part h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    transition: color 0.15s;
+}
+
+.part code {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.part .run {
+    margin-top: 0.4rem;
+    color: var(--ink-soft);
+}
+
+.part .run::before {
+    content: "$ ";
+}
+
+.part pre.out {
+    margin: 0.15rem 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}
+
+/* Five parts share the row, so their code runs a little smaller. */
+.parts-jwe {
+    grid-template-columns: 1.35fr 1fr 0.85fr 1.65fr 0.9fr;
+}
+
+.parts-jwe :is(code, pre) {
+    font-size: 0.85rem;
+}
+
+.parts-jwe .run {
+    overflow-wrap: normal;
+}
+
+/* The definition faces the choice of form, like the hero's two columns. */
+.anatomy-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem 4rem;
+    align-items: start;
+    margin-bottom: 1.75rem;
+}
+
+/* Each form is a card: its name, its parts as blocks, what it means. */
+.tablist.anatomy-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    border: 0;
+}
+
+.anatomy-tabs [role="tab"] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 1rem 1.1rem 1.1rem;
+    font: 400 0.95rem / 1.45 var(--sans);
+    text-align: left;
+    color: var(--ink-soft);
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+}
+
+.anatomy-tabs [role="tab"]:hover {
+    border-color: var(--ink-soft);
+}
+
+.anatomy-tabs [role="tab"][aria-selected="true"] {
+    color: rgb(243 245 248 / 0.8);
+    background: var(--ink);
+    border-color: var(--ink);
+}
+
+.form-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+}
+
+.form-name {
+    font: 800 2rem / 1 var(--sans);
+    letter-spacing: -0.03em;
+    color: var(--ink);
+}
+
+[aria-selected="true"] .form-name {
+    color: var(--paper);
+}
+
+.pips {
+    display: flex;
+    gap: 3px;
+}
+
+.pips i {
+    width: 0.9rem;
+    height: 0.5rem;
+    border-radius: 2px;
+}
+
+.pip-header {
+    background: var(--header);
+}
+
+.pip-payload,
+.pip-ciphertext {
+    background: var(--payload);
+}
+
+.pip-signature,
+.pip-key {
+    background: var(--signature);
+}
+
+.pip-iv {
+    background: var(--iv);
+}
+
+.pip-tag {
+    background: var(--tag);
+}
+
+[aria-selected="true"] .pip-header {
+    background: var(--header-light);
+}
+
+[aria-selected="true"] :is(.pip-payload, .pip-ciphertext) {
+    background: var(--payload-light);
+}
+
+[aria-selected="true"] :is(.pip-signature, .pip-key) {
+    background: var(--signature-light);
+}
+
+[aria-selected="true"] .pip-iv {
+    background: var(--iv-light);
+}
+
+[aria-selected="true"] .pip-tag {
+    background: var(--tag-light);
+}
+
+/* Only pointers that can hover get the pairing, so only they get the hint. */
+.hover-hint {
+    display: none;
+    margin: 0.75rem 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .hover-hint {
+        display: block;
+    }
+}
+
+.part .out {
+    margin-top: 0.15rem;
+}
+
+.part p {
+    margin: 0.4rem 0 0;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+}
+
+/* Hovering a token segment or its card highlights both. */
+.anatomy-view:has(.seg-header:hover, .part-header:hover) .seg-header,
+.anatomy-view:has(.seg-payload:hover, .part-payload:hover) .seg-payload,
+.anatomy-view:has(.seg-signature:hover, .part-signature:hover) .seg-signature,
+.anatomy-view:has(.seg-key:hover, .part-key:hover) .seg-key,
+.anatomy-view:has(.seg-iv:hover, .part-iv:hover) .seg-iv,
+.anatomy-view:has(.seg-ciphertext:hover, .part-ciphertext:hover)
+    .seg-ciphertext,
+.anatomy-view:has(.seg-tag:hover, .part-tag:hover) .seg-tag {
+    background: rgb(255 255 255 / 0.85);
+}
+
+/* The rule thickens upward as a shadow, so nothing below moves. */
+.anatomy-view:has(.seg-header:hover, .part-header:hover) .part-header,
+.anatomy-view:has(.seg-payload:hover, .part-payload:hover) .part-payload,
+.anatomy-view:has(.seg-signature:hover, .part-signature:hover) .part-signature,
+.anatomy-view:has(.seg-key:hover, .part-key:hover) .part-key,
+.anatomy-view:has(.seg-iv:hover, .part-iv:hover) .part-iv,
+.anatomy-view:has(.seg-ciphertext:hover, .part-ciphertext:hover)
+    .part-ciphertext,
+.anatomy-view:has(.seg-tag:hover, .part-tag:hover) .part-tag {
+    box-shadow: 0 -3px 0 var(--tone);
+}
+
+.anatomy-view:has(.seg-header:hover, .part-header:hover) .part-header h3,
+.anatomy-view:has(.seg-payload:hover, .part-payload:hover) .part-payload h3,
+.anatomy-view:has(.seg-signature:hover, .part-signature:hover)
+    .part-signature
+    h2,
+.anatomy-view:has(.seg-key:hover, .part-key:hover) .part-key h3,
+.anatomy-view:has(.seg-iv:hover, .part-iv:hover) .part-iv h3,
+.anatomy-view:has(.seg-ciphertext:hover, .part-ciphertext:hover)
+    .part-ciphertext
+    h2,
+.anatomy-view:has(.seg-tag:hover, .part-tag:hover) .part-tag h3 {
+    color: var(--tone);
+}
+
+/* Privacy: a sealed band. The background repeats the example token, like
+   the printed pattern inside a security envelope. */
+
+.local {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(4rem, 9vw, 7rem);
+    color: var(--paper);
+
+    /* Vignette: a lift of the ink behind the headline, deepening to the edges. */
+    background:
+        radial-gradient(
+            ellipse 75% 110% at 28% 45%,
+            #26314a 0%,
+            transparent 70%
+        ),
+        radial-gradient(
+            ellipse 130% 160% at 50% 50%,
+            var(--ink) 45%,
+            #0f1420 100%
+        );
+}
+
+.local-pattern {
+    position: absolute;
+    inset: -1rem;
+    margin: 0;
+    font: 500 1.05rem/1.5 var(--mono);
+    word-break: break-all;
+    color: rgb(143 169 232 / 0.07);
+    user-select: none;
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(
+        ellipse 70% 95% at 30% 45%,
+        #000 15%,
+        transparent 85%
+    );
+    mask-image: radial-gradient(
+        ellipse 70% 95% at 30% 45%,
+        #000 15%,
+        transparent 85%
+    );
+}
+
+/* Generated content keeps the pattern out of find-in-page and copy. */
+.local-pattern::before {
+    content: attr(data-pattern);
+}
+
+.local-inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1.5rem 4rem;
+    align-items: end;
+}
+
+.local h2 {
+    max-width: 11ch;
+    font-size: clamp(2.5rem, 5.5vw, 4.25rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+.local-text p {
+    max-width: 36rem;
+    margin: 0 0 0.9rem;
+    font-size: 1.125rem;
+    color: #c4ccda;
+}
+
+.local-text p:last-child {
+    margin-bottom: 0;
+}
+
+.local a {
+    color: var(--link-on-dark);
+}
+
+.local :focus-visible {
+    outline-color: var(--link-on-dark);
+}
+
+/* Try it */
+
+.try {
+    padding-block: clamp(3.5rem, 7vw, 5rem);
+    background: var(--panel);
+    border-block: 1px solid var(--rule);
+}
+
+.section-lede {
+    max-width: 40rem;
+    margin: 0.75rem 0 0;
+    color: var(--ink-soft);
+}
+
+.demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 2rem;
+    margin-top: 2rem;
+    align-items: start;
+}
+
+.term {
+    overflow: hidden;
+    background: var(--term-bg);
+    color: var(--term-fg);
+    border-radius: 10px;
+    box-shadow: 0 24px 48px -24px rgb(20 27 40 / 0.55);
+}
+
+.term-bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 1rem;
+    background: var(--term-bar);
+    font: 0.875rem var(--mono);
+    color: var(--term-dim);
+}
+
+.term-status {
+    text-align: right;
+}
+
+.term-body {
+    position: relative;
+    height: 28rem;
+}
+
+.term-screen {
+    position: absolute;
+    inset: 0.75rem 0.5rem 0.75rem 1rem;
+}
+
+.term-screen[hidden],
+.term-idle[hidden] {
+    display: none;
+}
+
+.term-idle {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.transcript {
+    flex: 1;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    overflow: hidden;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--term-dim);
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+.transcript .ps {
+    color: #e0a43a;
+}
+
+.term-start {
+    padding: 0 1rem 1.5rem;
+    text-align: center;
+}
+
+.term-start p {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
+    color: var(--term-dim);
+}
+
+.primary {
+    padding: 0.7rem 1.4rem;
+    font: 700 1rem var(--sans);
+    color: var(--term-bg);
+    background: var(--header-light);
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.primary:hover {
+    background: #eab45a;
+}
+
+.primary:disabled {
+    cursor: progress;
+    opacity: 0.7;
+}
+
+.primary:focus-visible {
+    outline-color: #e0a43a;
+    outline-offset: 3px;
+}
+
+.examples p {
+    margin: 0.4rem 0 0;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+}
+
+.examples ul {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+}
+
+.examples li {
+    border-bottom: 1px solid var(--rule);
+}
+
+.examples button {
+    display: block;
+    width: 100%;
+    padding: 0.65rem 0.6rem;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.examples button > span {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.examples button code {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 0.85rem;
+    color: var(--payload);
+}
+
+.examples button:hover {
+    background: rgb(255 255 255 / 0.6);
+}
+
+.examples .hint {
+    margin-top: 1rem;
+}
+
+/* Install */
+
+.install,
+.usage {
+    padding-block: clamp(3.5rem, 7vw, 5rem) 0;
+}
+
+.tabs {
+    margin-top: 2rem;
+}
+
+.tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--rule);
+}
+
+[role="tab"] {
+    padding: 0.55rem 0.9rem;
+    font: 500 0.95rem var(--sans);
+    color: var(--ink-soft);
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    cursor: pointer;
+}
+
+[role="tab"]:hover {
+    color: var(--ink);
+}
+
+[role="tab"][aria-selected="true"] {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+}
+
+.panel {
+    max-width: 48rem;
+    padding-top: 1.25rem;
+}
+
+.panel p {
+    margin: 0 0 0.6rem;
+}
+
+.note {
+    margin: 1rem 0 1.25rem;
+    color: var(--ink-soft);
+}
+
+.note summary {
+    width: fit-content;
+    cursor: pointer;
+    color: var(--payload);
+}
+
+.note p {
+    margin: 0.5rem 0 0;
+}
+
+.panel-wide {
+    max-width: none;
+}
+
+.downloads td:nth-child(3) {
+    overflow-wrap: anywhere;
+}
+
+.downloads + .more {
+    margin-top: 1rem;
+}
+
+.panel .cmd {
+    display: flex;
+    width: fit-content;
+}
+
+.panel .cmd + .cmd {
+    margin-top: 0.5rem;
+}
+
+.panel-npm .cmd {
+    width: min(100%, 25rem);
+}
+
+.panel-npm .cmd code {
+    flex: 1;
+    min-width: 0;
+}
+
+.panel .cmd + .note,
+.panel .cmd + p {
+    margin-top: 1.25rem;
+}
+
+/* Usage */
+
+.usage {
+    padding-bottom: clamp(3.5rem, 7vw, 5rem);
+}
+
+.usage-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+    margin-top: 2rem;
+}
+
+.usage-grid p {
+    margin: 0.5rem 0 0;
+    color: var(--ink-soft);
+}
+
+table {
+    width: 100%;
+    margin-top: 0.75rem;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+th,
+td {
+    padding: 0.55rem 0.75rem 0.55rem 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--rule);
+}
+
+thead th {
+    font-weight: 700;
+    border-bottom-color: var(--ink);
+}
+
+tbody th {
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.usage .more {
+    margin-top: 1rem;
+}
+
+/* Footer */
+
+.foot {
+    padding-block: clamp(3rem, 6vw, 4.5rem) 2.5rem;
+    background: var(--ink);
+    color: #c4ccda;
+    font-size: 0.95rem;
+}
+
+.foot-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2.5rem 3rem;
+}
+
+.foot .brand {
+    font-size: 1.75rem;
+    color: var(--paper);
+}
+
+.foot-brand p {
+    max-width: 22rem;
+    margin: 0.75rem 0 0;
+    font-size: 1.0625rem;
+}
+
+.foot-links h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--paper);
+}
+
+.foot-links ul {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.foot-links li + li {
+    margin-top: 0.4rem;
+}
+
+.foot a {
+    color: var(--link-on-dark);
+}
+
+.foot-links a {
+    text-decoration: none;
+}
+
+.foot-links a:hover {
+    text-decoration: underline;
+}
+
+.foot :focus-visible {
+    outline-color: var(--link-on-dark);
+}
+
+.foot-legal {
+    grid-column: 1 / -1;
+    padding-top: 1.5rem;
+    border-top: 1px solid #343f54;
+    font-size: 0.875rem;
+    color: #9aa5b8;
+}
+
+.foot-legal p {
+    max-width: 44rem;
+    margin: 0 0 0.4rem;
+}
+
+/* Small screens */
+
+@media (max-width: 60rem) {
+    .anatomy-head,
+    .parts,
+    .local-inner,
+    .intro {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .demo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .usage-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 40rem) {
+    /* One row of install tabs that scrolls sideways, instead of three. */
+    .install-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .install-tabs [role="tab"] {
+        flex: none;
+        margin-bottom: 0;
+    }
+
+    .install-tabs.has-before {
+        -webkit-mask-image: linear-gradient(
+            to left,
+            #000 calc(100% - 3rem),
+            transparent
+        );
+        mask-image: linear-gradient(
+            to left,
+            #000 calc(100% - 3rem),
+            transparent
+        );
+    }
+
+    .install-tabs.has-after {
+        -webkit-mask-image: linear-gradient(
+            to right,
+            #000 calc(100% - 3rem),
+            transparent
+        );
+        mask-image: linear-gradient(
+            to right,
+            #000 calc(100% - 3rem),
+            transparent
+        );
+    }
+
+    .install-tabs.has-before.has-after {
+        -webkit-mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 3rem,
+            #000 calc(100% - 3rem),
+            transparent
+        );
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 3rem,
+            #000 calc(100% - 3rem),
+            transparent
+        );
+    }
+
+    .top nav .nav-github {
+        display: none;
+    }
+
+    .foot-inner {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .foot-brand {
+        grid-column: 1 / -1;
+    }
+
+    .term-body {
+        height: 24rem;
+    }
+
+    .downloads thead {
+        display: none;
+    }
+
+    .downloads tr {
+        display: grid;
+        grid-template-columns: auto auto 1fr;
+        gap: 0.15rem 0.5rem;
+        padding-block: 0.6rem;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .downloads td {
+        padding: 0;
+        border: 0;
+    }
+
+    .downloads td:nth-child(3) {
+        grid-column: 1 / -1;
+        order: 1;
+    }
+
+    .downloads td:nth-child(4) {
+        justify-self: end;
+    }
+
+    h2 {
+        font-size: 1.875rem;
+    }
+}
+
+/* Small phones: the brand and nav share 320px without wrapping. */
+@media (max-width: 22.5rem) {
+    .top .brand {
+        gap: 0.4rem;
+        font-size: 1.3rem;
+    }
+
+    .top nav {
+        gap: 0.6rem;
+        font-size: 0.95rem;
+    }
+}
+
+/* Touch screens: controls reach a 44px target. */
+@media (pointer: coarse) {
+    .top nav a,
+    .quick-links a,
+    [role="tab"],
+    .primary {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .copy {
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .seg,
+    .part,
+    .part h3 {
+        transition: none;
+    }
+}
