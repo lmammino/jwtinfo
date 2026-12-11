@@ -40,7 +40,6 @@
 
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 4.5rem;
 }
 
 body {
@@ -87,7 +86,8 @@ pre {
 
 h1,
 h2,
-h3 {
+h3,
+.hero-title {
     margin: 0;
     line-height: 1.15;
     text-wrap: balance;
@@ -101,15 +101,63 @@ p {
     white-space: nowrap;
 }
 
+/* Phosphor duotone icons, drawn from the sprite at the top of the page. */
+.sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.icon {
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    fill: currentColor;
+    vertical-align: -0.2em;
+}
+
+.os {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+.downloads .os .icon {
+    width: 1.4em;
+    height: 1.4em;
+}
+
 h2 {
-    font-size: 2.25rem;
+    font-size: clamp(2.25rem, 1.6rem + 2vw, 2.75rem);
     font-weight: 800;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
 }
 
 h3 {
-    font-size: 1.125rem;
+    font-size: 1.375rem;
     font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+/* Emphasis in prose: ink for what matters, segment colors for segment names. */
+p strong,
+.form-desc strong {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.say-header,
+.say-payload {
+    font-weight: 500;
+}
+
+.say-header {
+    color: var(--header);
+}
+
+.say-payload {
+    color: var(--payload);
 }
 
 .wrap {
@@ -135,9 +183,6 @@ h3 {
 /* Header */
 
 .top {
-    position: sticky;
-    top: 0;
-    z-index: 5;
     background: var(--ink);
     color: var(--paper);
 }
@@ -222,6 +267,9 @@ h3 {
 }
 
 .top nav .nav-github {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     padding: 0.5rem 1rem;
     color: var(--ink);
     background: var(--paper);
@@ -236,7 +284,143 @@ h3 {
 /* Hero */
 
 .hero {
-    padding-block: clamp(3rem, 8vw, 6rem) clamp(3rem, 6vw, 4.5rem);
+    --hero-top: clamp(3rem, 8vw, 6rem);
+    position: relative;
+    padding-top: var(--hero-top);
+    overflow: hidden;
+}
+
+/* While the lens is held over the hero text, it shows an enlarged copy of
+   it (added by site.js), laid out exactly like the original. */
+.hero-magnify {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--magnify-h, 0);
+    overflow: hidden;
+    background: var(--paper);
+    clip-path: circle(var(--mr, 0) at var(--mx, 0) var(--my, 0));
+    pointer-events: none;
+}
+
+.hero-magnify-view {
+    position: absolute;
+    inset: 0;
+    padding-top: var(--hero-top);
+    transform: scale(1.4);
+    transform-origin: var(--mx, 0) var(--my, 0);
+}
+
+.hero.is-holding,
+.hero.is-holding * {
+    cursor: grabbing;
+    user-select: none;
+}
+
+/* The hero's ground: the sample token, set huge in its segment colors.
+   A lens shows what each part decodes to. Four base64 characters encode
+   three bytes, so decoded text spaced to 4/3 of a character lines up with
+   the base64 it came from. */
+.hero-token {
+    --lr: 2.3em;
+    --lx: 30%;
+    --ly: calc(var(--lr) * 88 / 72);
+    position: relative;
+    margin-top: clamp(1rem, 2.5vw, 2rem);
+    font: 500 clamp(1.75rem, 4.4vw, 3.75rem) / 1.05 var(--mono);
+    white-space: nowrap;
+    user-select: none;
+    /* Vertical swipes scroll the page; sideways drags move the lens. */
+    touch-action: pan-y;
+}
+
+/* Room above the first line for the lens ring (outer radius 88 of 72), so
+   the lens never covers the hero content above it. */
+.ht-layer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: calc(var(--lr) * 88 / 72 - 1.05em);
+    padding-left: max(var(--gutter), (100% - var(--wrap)) / 2 + var(--gutter));
+}
+
+/* Generated text: decoration only, kept out of the accessibility tree. */
+.ht-line::before {
+    content: attr(data-seg);
+}
+
+.ht-header {
+    color: var(--header);
+}
+
+.ht-payload {
+    margin-left: 1.5ch;
+    color: var(--payload);
+}
+
+.ht-signature {
+    margin-left: 3ch;
+    margin-bottom: -0.3em;
+    color: var(--signature);
+}
+
+.ht-raw .ht-line {
+    opacity: 0.16;
+    animation: ht-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ht-raw .ht-payload {
+    animation-delay: 0.12s;
+}
+
+.ht-raw .ht-signature {
+    animation-delay: 0.24s;
+}
+
+.ht-decoded {
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    clip-path: circle(var(--lr) at var(--lx) var(--ly));
+}
+
+.ht-decoded .ht-line {
+    letter-spacing: calc(1ch / 3);
+}
+
+/* 32 signature bytes as hex: two digits per byte, at 2/3 size. */
+.ht-decoded .ht-signature {
+    margin-left: 4.5ch;
+    font-size: calc(2em / 3);
+    line-height: 1.575;
+    letter-spacing: 0;
+}
+
+/* Phosphor's lens: its inner ring has radius 72 of 256, centered at 112. */
+.ht-lens {
+    position: absolute;
+    left: calc(var(--lx) - var(--lr) * 112 / 72);
+    top: calc(var(--ly) - var(--lr) * 112 / 72);
+    width: calc(var(--lr) * 256 / 72);
+    height: calc(var(--lr) * 256 / 72);
+    color: var(--payload);
+    fill: currentColor;
+    filter: drop-shadow(0 6px 10px rgb(20 27 40 / 0.18));
+    pointer-events: none;
+    /* Dragging the lens moves it, it doesn't scroll the page. */
+    touch-action: none;
+}
+
+/* With site.js, the painted lens (not its empty corners) can be grabbed. */
+.hero-token.is-live .ht-lens use {
+    pointer-events: visiblePainted;
+    cursor: grab;
+}
+
+@keyframes ht-in {
+    from {
+        opacity: 0;
+        transform: translateX(-2.5rem);
+    }
 }
 
 .intro {
@@ -246,7 +430,7 @@ h3 {
     align-items: start;
 }
 
-.hero h1 {
+.hero :is(h1, .hero-title) {
     max-width: 10ch;
     font-size: clamp(2.75rem, 7vw, 4.75rem);
     font-weight: 800;
@@ -337,7 +521,11 @@ h3 {
 
 .copy {
     flex: none;
-    min-width: 4.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 6rem;
     padding: 0.3rem 0.75rem;
     font: 500 0.875rem var(--sans);
     color: var(--ink);
@@ -347,6 +535,19 @@ h3 {
     cursor: pointer;
 }
 
+.copy .icon-check,
+.copy.is-done .icon-copy {
+    display: none;
+}
+
+.copy.is-done .icon-check {
+    display: block;
+}
+
+.copy.is-done {
+    color: var(--iv);
+}
+
 .copy:hover {
     background: #dde4ee;
 }
@@ -354,15 +555,28 @@ h3 {
 /* Token anatomy: the token is printed over a security-envelope tint, the
    pattern that hides what is inside an envelope. */
 
+/* Full-width tinted bands alternate with paper, so each section has an edge. */
+.band {
+    padding-block: clamp(3.5rem, 7vw, 5rem);
+    background: var(--panel);
+    border-block: 1px solid var(--rule);
+}
+
 .anatomy {
-    margin: clamp(3rem, 7vw, 4.5rem) 0 0;
+    margin-block: 0;
+}
+
+.anatomy h2 {
+    margin-bottom: 1.5rem;
+}
+
+.anatomy-band .token {
+    background-color: var(--paper);
 }
 
 .anatomy-intro {
     max-width: 40rem;
     margin: 0;
-    font-size: 1.05rem;
-    line-height: 1.55;
 }
 
 .token {
@@ -509,12 +723,15 @@ h3 {
     margin-bottom: 1.75rem;
 }
 
-/* Each form is a card: its name, its parts as blocks, what it means. */
+/* One control, two options: the shared track says "pick one". */
 .tablist.anatomy-tabs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-    border: 0;
+    gap: 0.35rem;
+    padding: 0.35rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
 }
 
 .anatomy-tabs [role="tab"] {
@@ -527,13 +744,16 @@ h3 {
     font: 400 0.95rem / 1.45 var(--sans);
     text-align: left;
     color: var(--ink-soft);
-    background: var(--panel);
-    border: 1px solid var(--rule);
+    background: transparent;
+    border: 1px solid transparent;
     border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
 }
 
 .anatomy-tabs [role="tab"]:hover {
-    border-color: var(--ink-soft);
+    background: #fff;
+    border-color: var(--rule);
 }
 
 .anatomy-tabs [role="tab"][aria-selected="true"] {
@@ -556,7 +776,7 @@ h3 {
     color: var(--ink);
 }
 
-[aria-selected="true"] .form-name {
+[aria-selected="true"] :is(.form-name, .form-desc strong) {
     color: var(--paper);
 }
 
@@ -611,20 +831,6 @@ h3 {
 
 [aria-selected="true"] .pip-tag {
     background: var(--tag-light);
-}
-
-/* Only pointers that can hover get the pairing, so only they get the hint. */
-.hover-hint {
-    display: none;
-    margin: 0.75rem 0 0;
-    font-size: 0.9rem;
-    color: var(--ink-soft);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .hover-hint {
-        display: block;
-    }
 }
 
 .part .out {
@@ -746,6 +952,11 @@ h3 {
     color: #c4ccda;
 }
 
+.local-text strong {
+    font-weight: 500;
+    color: var(--paper);
+}
+
 .local-text p:last-child {
     margin-bottom: 0;
 }
@@ -769,6 +980,8 @@ h3 {
 .section-lede {
     max-width: 40rem;
     margin: 0.75rem 0 0;
+    font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.25rem);
+    line-height: 1.5;
     color: var(--ink-soft);
 }
 
@@ -871,6 +1084,9 @@ h3 {
 }
 
 .primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
     padding: 0.7rem 1.4rem;
     font: 700 1rem var(--sans);
     color: var(--term-bg);
@@ -956,11 +1172,32 @@ h3 {
     margin-top: 1rem;
 }
 
+.examples button {
+    position: relative;
+    padding-right: 2.6rem;
+}
+
+.run-icon {
+    position: absolute;
+    top: 50%;
+    right: 0.6rem;
+    width: 1.4rem;
+    height: 1.4rem;
+    color: var(--payload);
+    opacity: 0.5;
+    transform: translateY(-50%);
+    transition: opacity 0.15s;
+}
+
+.examples button:hover .run-icon,
+.examples button:focus-visible .run-icon {
+    opacity: 1;
+}
+
 /* Install */
 
-.install,
-.usage {
-    padding-block: clamp(3.5rem, 7vw, 5rem) 0;
+.install {
+    padding-block: clamp(3.5rem, 7vw, 5rem);
 }
 
 .tabs {
@@ -1054,10 +1291,6 @@ h3 {
 }
 
 /* Usage */
-
-.usage {
-    padding-bottom: clamp(3.5rem, 7vw, 5rem);
-}
 
 .usage-grid {
     display: grid;
@@ -1325,6 +1558,10 @@ tbody th {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .ht-raw .ht-line {
+        animation: none;
+    }
+
     html {
         scroll-behavior: auto;
     }
