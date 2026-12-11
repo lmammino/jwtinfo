@@ -18,10 +18,15 @@ on:
             - "Cargo.toml"
             - "Cargo.lock"
             - ".github/workflows/website.yml"
-    # Rebuilds so the Binaries tab names the new version.
-    release:
+    # Rebuilds so the Binaries tab names the new version. The Release
+    # workflow creates the GitHub release with GITHUB_TOKEN, and events from
+    # that token start no workflows, so a "release: published" trigger never
+    # fires. This runs after the Release workflow instead.
+    workflow_run:
+        workflows:
+            - Release
         types:
-            - published
+            - completed
     workflow_dispatch:
 
 permissions:
@@ -35,6 +40,9 @@ concurrency:
 
 jobs:
     build:
+        # Release also runs on pull requests (plan only): rebuild only after a
+        # tag push that published a release.
+        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
         # The demo terminal runs aarch64 Linux binaries, so build natively on ARM.
         runs-on: ubuntu-24.04-arm
         steps:
