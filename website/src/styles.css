@@ -774,10 +774,8 @@ h3 {
 
 .demo {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    gap: 2rem;
+    gap: 2.5rem;
     margin-top: 2rem;
-    align-items: start;
 }
 
 .term {
@@ -896,6 +894,13 @@ h3 {
     outline-offset: 3px;
 }
 
+.examples-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 1rem;
+}
+
 .examples p {
     margin: 0.4rem 0 0;
     font-size: 0.95rem;
@@ -903,19 +908,24 @@ h3 {
 }
 
 .examples ul {
+    display: grid;
+    /* Two columns only when the longest command fits on one line. */
+    grid-template-columns: repeat(auto-fill, minmax(min(26rem, 100%), 1fr));
+    column-gap: 2rem;
     margin: 1rem 0 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--rule);
 }
 
 .examples li {
-    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--rule);
 }
 
+/* The hover fill bleeds past the rules so the text lines up with the heading. */
 .examples button {
     display: block;
-    width: 100%;
+    width: calc(100% + 1.2rem);
+    margin-inline: -0.6rem;
     padding: 0.65rem 0.6rem;
     text-align: left;
     font: inherit;
