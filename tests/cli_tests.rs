@@ -128,15 +128,22 @@ fn test_piped_stdin_input() {
 }
 
 #[test]
-fn test_no_stdin_but_dash() {
+fn test_empty_stdin_with_dash_fails() {
     let mut cmd = cargo_bin_cmd!("jwtinfo");
-    cmd.arg("-").assert().failure();
+    cmd.arg("-")
+        .write_stdin("")
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("no token found"));
 }
 
 #[test]
-fn test_no_stdin() {
+fn test_empty_stdin_without_token_fails() {
     let mut cmd = cargo_bin_cmd!("jwtinfo");
-    cmd.assert().failure();
+    cmd.write_stdin("")
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("no token found"));
 }
 
 #[test]

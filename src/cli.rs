@@ -7,14 +7,14 @@ use jwtinfo::{
     jws,
 };
 
-use clap::{Arg, ArgAction, Command};
+use clap::{error::ErrorKind, Arg, ArgAction, Command};
 #[allow(deprecated)]
 use jwtinfo::jwe::decrypt_jwe;
 use serde_json::Value;
 use std::{
     error::Error,
     fs,
-    io::{self, Read},
+    io::{self, IsTerminal, Read},
 };
 
 #[doc(hidden)]
@@ -36,7 +36,7 @@ fn main() {
 /// entry points, deprecated since 0.7.0 for external users.
 #[allow(deprecated)]
 fn run() -> Result<(), Box<dyn Error>> {
-    let mut matches = Command::new("jwtinfo")
+    let mut cmd = Command::new("jwtinfo")
         .version(env!("CARGO_PKG_VERSION"))
         .about("Shows information about a JWT (JSON Web Token)")
         .args([
@@ -61,28 +61,39 @@ fn run() -> Result<(), Box<dyn Error>> {
                 .index(1)
                 .allow_hyphen_values(true)
                 .required(false)
-                .help("the JWT/JWE as a string (use \"-\" to read from stdin)"),
+                .help("the JWT/JWE as a string; read from stdin when omitted or \"-\""),
             Arg::new("key")
                 .short('K')
                 .long("key")
                 .help("path to the key file (PEM/DER/JWK or raw bytes) to decrypt a JWE"),
-        ])
-        .get_matches();
+        ]);
+    let mut matches = cmd.get_matches_mut();
 
     let opts = DisplayOptions {
         full: matches.get_flag("full"),
         pretty: matches.get_flag("pretty"),
         header: matches.get_flag("header"),
     };
-    let mut token = matches
-        .remove_one::<String>("token")
-        .unwrap_or("-".to_string());
+    let mut token = match matches.remove_one::<String>("token") {
+        Some(token) => token,
+        // Nothing piped in: report the missing token instead of waiting for typed input.
+        None if io::stdin().is_terminal() => cmd
+            .error(
+                ErrorKind::MissingRequiredArgument,
+                "provide a token, or pipe one in",
+            )
+            .exit(),
+        None => "-".to_string(),
+    };
 
     // if the token is "-" read it from stdin
     if token == "-" {
         let mut buffer = String::new();
         io::stdin().read_to_string(&mut buffer)?;
         token = (buffer.trim()).to_string();
+        if token.is_empty() {
+            return Err("no token found: pass one as an argument or pipe one in".into());
+        }
     }
 
     let output = match parse_token(&token)? {

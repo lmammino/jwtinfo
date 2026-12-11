@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The token argument is optional: when it is omitted and input is piped,
+  jwtinfo reads the token from stdin, so `echo $TOKEN | jwtinfo` works
+  without `-`. Run in a terminal with no token, jwtinfo still reports the
+  missing argument. Empty input now fails with "no token found".
+
 ## [Unreleased] — version 0.7.0
 
 Version 0.7.0 is a feature release that adds JWE decryption and rebuilds the
