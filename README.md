@@ -36,7 +36,8 @@ but does not verify the signature or claims of a nested JWS.
 
 ## Usage
 
-Pass a compact token as an argument, or use `-` to read it from stdin.
+Pass a compact token as an argument, or pipe it in. Use `-` to read stdin
+explicitly, for example to paste a token in a terminal.
 Surrounding whitespace is accepted.
 
 ```bash
@@ -73,9 +74,11 @@ The second command prints:
 }
 ```
 
-Read a token from a file or use [jq](https://jqlang.org/) to select a claim:
+Pipe a token in, read it from a file, or use [jq](https://jqlang.org/) to
+select a claim:
 
 ```bash
+echo "$token" | jwtinfo --pretty
 jwtinfo --full --pretty - < token.txt
 jwtinfo "$token" | jq -r .name
 ```

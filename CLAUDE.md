@@ -111,7 +111,8 @@ Error hierarchy in `src/jw_error.rs`:
 
 ### CLI Features
 
-- Reads JWT from command line argument or stdin (use "-")
+- Reads JWT from a command line argument, from piped stdin when the argument is omitted, or from stdin via "-"
+- With no argument and stdin attached to a terminal, it reports the missing token instead of waiting for input
 - `--header` flag to show header(s) instead of body
 - `--full` flag to show all sections (header + claims)
 - `--pretty` flag for formatted JSON output

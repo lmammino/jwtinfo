@@ -119,6 +119,34 @@ fn test_stdin_input() {
 }
 
 #[test]
+fn test_piped_stdin_input() {
+    let mut cmd = cargo_bin_cmd!("jwtinfo");
+    cmd.write_stdin(TEST_JWT)
+        .assert()
+        .success()
+        .stdout(predicate::str::contains(r#"{"foo":"bar"}"#));
+}
+
+#[test]
+fn test_empty_stdin_with_dash_fails() {
+    let mut cmd = cargo_bin_cmd!("jwtinfo");
+    cmd.arg("-")
+        .write_stdin("")
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("no token found"));
+}
+
+#[test]
+fn test_empty_stdin_without_token_fails() {
+    let mut cmd = cargo_bin_cmd!("jwtinfo");
+    cmd.write_stdin("")
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("no token found"));
+}
+
+#[test]
 fn test_invalid_jwt_returns_error() {
     let mut cmd = cargo_bin_cmd!("jwtinfo");
     cmd.arg("invalid.jwt.token")
