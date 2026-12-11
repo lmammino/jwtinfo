@@ -199,6 +199,7 @@
                             <span class="term-title">jwtinfo demo</span>
                             <span class="term-status" id="term-status" aria-hidden="true">Not started</span>
                             <span class="visually-hidden" id="term-announce" role="status"></span>
+                            <button class="term-restart" type="button" id="term-restart" hidden>Restart</button>
                         </div>
                         <div class="term-body">
                             <div class="term-screen" id="term-screen" hidden></div>
@@ -355,6 +356,7 @@
                             <tr><th scope="row"><code>-F, --full</code></th><td>Show the header and the claims together</td></tr>
                             <tr><th scope="row"><code>-P, --pretty</code></th><td>Format the JSON output</td></tr>
                             <tr><th scope="row"><code>-K, --key &lt;path&gt;</code></th><td>Decrypt a JWE with the key in this file</td></tr>
+                            <tr><th scope="row"><code>-h, --help</code></th><td>Print every option</td></tr>
                             <tr><th scope="row"><code>-V, --version</code></th><td>Print the installed version</td></tr>
                         </tbody>
                     </table>
@@ -380,6 +382,7 @@
                 </div>
             </div>
         </section>
+        <p class="visually-hidden" id="copy-announce" role="status"></p>
     </main>
 
     <footer class="foot">
