@@ -22,3 +22,8 @@ tap = "lmammino/homebrew-tap"
 publish-jobs = ["./npm-publish", "homebrew", "./cargo-publish"]
 # Whether to install an updater program
 install-updater = false
+
+# GitHub retired the macos-14 runner that dist 0.32.0 uses by default for
+# Apple Silicon builds.
+[dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"
