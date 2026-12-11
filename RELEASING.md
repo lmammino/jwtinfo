@@ -33,14 +33,14 @@ cargo fmt --check
 ## Publish
 
 Ensure the tag matches the package version and does not already exist. For
-example, for version 0.8.0, after the preparation steps above:
+example, for version 0.9.0, after the preparation steps above:
 
 ```bash
 git switch main
 git pull --ff-only origin main
 git status --short
-git tag -a v0.8.0 -m "Release v0.8.0"
-git push origin v0.8.0
+git tag -a v0.9.0 -m "Release v0.9.0"
+git push origin v0.9.0
 ```
 
 Pushing the tag starts publishing. Push only the intended release tag.

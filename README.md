@@ -15,7 +15,7 @@ machine.
 
 > [!IMPORTANT]
 > **jwtinfo is a command line tool only.** The Rust library API, deprecated
-> since 0.7.0, is removed on `main` and will be gone from 0.9.0. See
+> since 0.7.0, was removed in 0.9.0. See
 > [Rust library removal](#rust-library-removal).
 
 This README follows development on `main`. Package managers and the
