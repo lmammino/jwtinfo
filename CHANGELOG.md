@@ -5,7 +5,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.8.0] - 2026-12-11
+
+Version 0.8.0 lets you pipe a token in without `-`. It changes how
+jwtinfo behaves when no token argument is given, which can affect scripts.
+The library API is unchanged.
 
 ### Changed
 
@@ -13,8 +17,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   jwtinfo reads the token from stdin, so `echo $TOKEN | jwtinfo` works
   without `-`. Run in a terminal with no token, jwtinfo still reports the
   missing argument. Empty input now fails with "no token found".
+  Scripts that pass an empty, unquoted variable (`jwtinfo $TOKEN`) no
+  longer get a usage error: jwtinfo reads stdin instead, and fails with
+  exit code 1 or waits if stdin stays open. Quote the variable or check
+  that it is set.
 
-## [Unreleased] — version 0.7.0
+### Documentation
+
+- A website at https://lmammino.github.io/jwtinfo/ explains JWS and JWE
+  tokens and runs jwtinfo in a Linux terminal in the browser.
+
+## [0.7.0] - 2026-09-05
 
 Version 0.7.0 is a feature release that adds JWE decryption and rebuilds the
 token parser on [winnow](https://crates.io/crates/winnow) (validation and
