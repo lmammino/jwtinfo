@@ -10,7 +10,7 @@ categories = [
     "development-tools::debugging",
 ]
 repository = "https://github.com/lmammino/jwtinfo"
-homepage = "https://github.com/lmammino/jwtinfo"
+homepage = "https://lmammino.github.io/jwtinfo/"
 documentation = "https://github.com/lmammino/jwtinfo"
 readme = "README.md"
 version = "0.7.0"
