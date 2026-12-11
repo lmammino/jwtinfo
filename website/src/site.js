@@ -1,4 +1,6 @@
 const COPY_RESET_MS = 1600;
+// Set before a restart reload, so the terminal starts again right away.
+const AUTOSTART_KEY = "jwtinfo-demo-autostart";
 const SUPPORTED_BROWSERS =
     "It works in Chrome and Edge 137+, Firefox 153+ and Safari 27+.";
 
@@ -42,17 +44,24 @@ function setupCopy() {
             return;
         }
 
+        // A changed button label is not reliably read out, so announce it too.
+        const announcer = document.getElementById("copy-announce");
+
         try {
             await navigator.clipboard.writeText(button.dataset.copy);
             button.textContent = "Copied";
+            announcer.textContent = "Copied to the clipboard";
         } catch {
             // Clipboard access can be denied: select the text for a manual copy.
             selectCode(button);
             button.textContent = "Selected";
+            announcer.textContent =
+                "Command selected. Copy it with your keyboard.";
         }
 
         setTimeout(() => {
             button.textContent = "Copy";
+            announcer.textContent = "";
         }, COPY_RESET_MS);
     });
 }
@@ -208,6 +217,7 @@ function setupDemo() {
     const note = document.getElementById("term-note");
     const status = document.getElementById("term-status");
     const announcer = document.getElementById("term-announce");
+    const restart = document.getElementById("term-restart");
 
     // The visible status shows download progress; screen readers hear only
     // the stage ("Downloading Linux"), not every percent.
@@ -245,6 +255,9 @@ function setupDemo() {
                 screen: document.getElementById("term-screen"),
                 idle: document.getElementById("term-idle"),
                 setStatus,
+                onStop: () => {
+                    restart.hidden = false;
+                },
             });
         } catch (error) {
             if (error instanceof UnsupportedError) {
@@ -266,6 +279,17 @@ function setupDemo() {
     }
 
     button.addEventListener("click", ensure);
+
+    // A stopped kernel cannot be booted again in the same page.
+    restart.addEventListener("click", () => {
+        sessionStorage.setItem(AUTOSTART_KEY, "1");
+        location.reload();
+    });
+
+    if (sessionStorage.getItem(AUTOSTART_KEY)) {
+        sessionStorage.removeItem(AUTOSTART_KEY);
+        ensure();
+    }
 
     document.addEventListener("click", async (event) => {
         const example = event.target.closest("[data-run]");

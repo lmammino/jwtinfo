@@ -799,7 +799,26 @@ h3 {
 }
 
 .term-status {
+    margin-left: auto;
     text-align: right;
+}
+
+.term-restart {
+    padding: 0 0.6rem;
+    font: inherit;
+    color: var(--header-light);
+    background: none;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.term-restart:hover {
+    color: #eab45a;
+}
+
+.term-restart:focus-visible {
+    outline-color: var(--header-light);
 }
 
 .term-body {
@@ -1289,7 +1308,8 @@ tbody th {
         min-height: 44px;
     }
 
-    .copy {
+    .copy,
+    .term-restart {
         min-height: 44px;
     }
 }

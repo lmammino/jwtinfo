@@ -156,6 +156,10 @@ async function openTerminal(container) {
 // the user exits the current one.
 function attachShell(vm, term) {
     let shell = null;
+    let stopped = false;
+    vm.exited.then(() => {
+        stopped = true;
+    });
 
     async function open() {
         const pty = await vm.spawn(undefined, [], {
@@ -185,6 +189,12 @@ function attachShell(vm, term) {
             input.dispose();
             resize.dispose();
             shell = null;
+
+            // When all of Linux stopped, no new shell can start.
+            if (stopped) {
+                return;
+            }
+
             term.write(
                 `${NEWLINE}${DIM}The shell exited. Press any key to open a new one.${RESET}${NEWLINE}`,
             );
@@ -213,10 +223,11 @@ function attachShell(vm, term) {
 
 /**
  * Boots the demo. `ui` holds the elements to drive: screen (the terminal's
- * container), idle (what shows before it starts) and setStatus(text).
+ * container), idle (what shows before it starts), setStatus(text) and
+ * onStop() (called if Linux stops).
  * Resolves with { run(command) } once the shell is up.
  */
-export async function start({ screen, idle, setStatus }) {
+export async function start({ screen, idle, setStatus, onStop }) {
     setStatus("Checking your browser");
     const support = await checkSupport();
     if (!support.ok) {
@@ -244,8 +255,9 @@ export async function start({ screen, idle, setStatus }) {
     vm.exited.then(() => {
         setStatus("Stopped");
         term.write(
-            `${NEWLINE}${DIM}Linux stopped. Reload the page to start it again.${RESET}${NEWLINE}`,
+            `${NEWLINE}${DIM}Linux stopped. Select Restart to start it again.${RESET}${NEWLINE}`,
         );
+        onStop();
     });
 
     const shell = attachShell(vm, term);
