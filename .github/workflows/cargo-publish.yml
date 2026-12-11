@@ -16,7 +16,7 @@ jobs:
       - name: Print plan
         run: |
           echo "Plan is: ${PLAN}"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Release on Crates.io
         run: |
           cargo login ${{ secrets.CARGO_TOKEN }}
