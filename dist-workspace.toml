@@ -9,7 +9,8 @@ cargo-dist-version = "0.32.0"
 ci = "github"
 # Use cargo-xwin's clang backend for Windows ARM64 builds. Its default clang-cl
 # backend is incompatible with ring's C build on this target.
-github-build-setup = "dist-build-setup.yml"
+# Kept outside .github/workflows/ so GitHub does not run it as a workflow.
+github-build-setup = "../dist-build-setup.yml"
 # The installers to generate for each app
 installers = ["shell", "powershell", "npm", "homebrew"]
 # Target platforms to build apps for (Rust target-triple syntax)
