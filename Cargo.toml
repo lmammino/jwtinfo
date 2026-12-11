@@ -17,6 +17,7 @@ version = "0.7.0"
 authors = ["Luciano Mammino", "Stefano Abalsamo"]
 edition = "2021"
 license = "MIT"
+exclude = ["website/"]
 
 [package.metadata.wix]
 upgrade-guid = "77B6F50C-1537-4E84-A09B-BB2993285D40"

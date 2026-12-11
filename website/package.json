@@ -1,0 +1,14 @@
+{
+    "name": "jwtinfo-website",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "node build.mjs",
+        "dev": "node build.mjs --serve"
+    },
+    "dependencies": {
+        "@xterm/addon-fit": "0.11.0",
+        "@xterm/xterm": "6.0.0",
+        "unkernel": "0.3.0-261211-8c60aa6"
+    }
+}

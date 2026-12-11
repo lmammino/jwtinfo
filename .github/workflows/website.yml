@@ -1,0 +1,83 @@
+name: Website
+
+on:
+    push:
+        branches:
+            - main
+        paths:
+            - "website/**"
+            - "src/**"
+            - "Cargo.toml"
+            - "Cargo.lock"
+            - ".github/workflows/website.yml"
+    # Builds the site on pull requests as a check; only main deploys.
+    pull_request:
+        paths:
+            - "website/**"
+            - "src/**"
+            - "Cargo.toml"
+            - "Cargo.lock"
+            - ".github/workflows/website.yml"
+    # Rebuilds so the Binaries tab names the new version.
+    release:
+        types:
+            - published
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+# Deploys queue in one group and never cancel each other; pull request
+# builds get their own group per branch.
+concurrency:
+    group: ${{ github.event_name == 'pull_request' && format('pages-{0}', github.ref) || 'pages' }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    build:
+        # The demo terminal runs aarch64 Linux binaries, so build natively on ARM.
+        runs-on: ubuntu-24.04-arm
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Install musl tools
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y musl-tools
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  targets: aarch64-unknown-linux-musl
+            - name: Build static jwtinfo for the demo terminal
+              run: cargo build --release --locked --target aarch64-unknown-linux-musl
+              env:
+                  CARGO_PROFILE_RELEASE_STRIP: symbols
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+                  cache-dependency-path: website/package-lock.json
+            - name: Build site
+              working-directory: website
+              run: |
+                  npm ci
+                  npm run build
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+            - uses: actions/upload-pages-artifact@v5
+              with:
+                  path: website/dist
+
+    deploy:
+        if: github.event_name != 'pull_request'
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        steps:
+            - id: deployment
+              uses: actions/deploy-pages@v5
