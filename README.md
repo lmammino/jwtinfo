@@ -10,6 +10,10 @@ A command line tool to inspect [JWTs](https://www.rfc-editor.org/rfc/rfc7519):
 decode the header and claims of a signed token (JWS), or decrypt an encrypted
 token (JWE) using your key.
 
+**[Try it in your browser](https://lmammino.github.io/jwtinfo/)**: the website
+runs jwtinfo in a Linux terminal inside the page, so nothing leaves your
+machine.
+
 > [!IMPORTANT]
 > **The Rust library API is deprecated starting with 0.7.0.** jwtinfo is
 > maintained as a CLI tool. Its library parsing/decryption API remains
