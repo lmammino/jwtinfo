@@ -232,7 +232,7 @@
                             <li><button type="button" data-run="echo $TOKEN"><span>See the sample token</span><code><span class="nowrap">echo</span> <span class="nowrap">$TOKEN</span></code></button></li>
                             <li><button type="button" data-run="jwtinfo $TOKEN"><span>Show the claims</span><code><span class="nowrap">jwtinfo</span> <span class="nowrap">$TOKEN</span></code></button></li>
                             <li><button type="button" data-run="jwtinfo --full --pretty $TOKEN"><span>Header and claims, formatted</span><code><span class="nowrap">jwtinfo</span> <span class="nowrap">--full</span> <span class="nowrap">--pretty</span> <span class="nowrap">$TOKEN</span></code></button></li>
-                            <li><button type="button" data-run="echo $TOKEN | jwtinfo --header -"><span>Read the token from stdin</span><code><span class="nowrap">echo</span> <span class="nowrap">$TOKEN</span> <span class="nowrap">|</span> <span class="nowrap">jwtinfo</span> <span class="nowrap">--header</span> <span class="nowrap">-</span></code></button></li>
+                            <li><button type="button" data-run="echo $TOKEN | jwtinfo --header"><span>Pipe the token in</span><code><span class="nowrap">echo</span> <span class="nowrap">$TOKEN</span> <span class="nowrap">|</span> <span class="nowrap">jwtinfo</span> <span class="nowrap">--header</span></code></button></li>
                             <li><button type="button" data-run="jwtinfo --header --pretty - &lt; jwe.txt"><span>Inspect an encrypted token</span><code><span class="nowrap">jwtinfo</span> <span class="nowrap">--header</span> <span class="nowrap">--pretty</span> <span class="nowrap">-</span> <span class="nowrap">&lt;</span> <span class="nowrap">jwe.txt</span></code></button></li>
                             <li><button type="button" data-run="jwtinfo --key key.pem --full --pretty - &lt; jwe.txt"><span>Decrypt it with a private key</span><code><span class="nowrap">jwtinfo</span> <span class="nowrap">--key</span> <span class="nowrap">key.pem</span> <span class="nowrap">--full</span> <span class="nowrap">--pretty</span> <span class="nowrap">-</span> <span class="nowrap">&lt;</span> <span class="nowrap">jwe.txt</span></code></button></li>
                             <li><button type="button" data-run="jwtinfo --help"><span>See every option</span><code><span class="nowrap">jwtinfo</span> <span class="nowrap">--help</span></code></button></li>
@@ -342,7 +342,7 @@
         <section id="usage" class="usage wrap">
             <h2>Usage</h2>
             <p class="section-lede">
-                Pass a token as an argument, or <code>-</code> to read it from stdin.
+                Pass a token as an argument, or pipe it in.
                 Output is JSON, so you can pipe it to <code>jq</code>.
             </p>
 
